@@ -255,8 +255,22 @@ static int test_write_verify_pattern(void)
 /* Test 6: Check SPI can operate up to 11,000,000 baud rate */
 static int test_baud_rate(void)
 {
+    /* Deinitialize the existing sdspi instance first */
+    _sd_destroy(&sd_device);
+
     for (int div=11000000 / SD_TRX_FREQUENCY_MIN; div >= 11000000 / SD_TRX_FREQUENCY_MAX; --div) {
         int baud_rate = 11000000 / div;
+
+        /* Reconstruct sdspi with the new baud rate */
+        _sd_construct(&sd_device, 0, baud_rate, SD_CRC_ENABLED);
+
+        /* Reinitialize the device with the new baud rate */
+        if (_sd_init(&sd_device) != SD_BLOCK_DEVICE_OK) {
+            test_puts("FAIL (initialization error)");
+            test_print_crlf();
+            return TEST_FAIL;
+        }
+
         test_puts("Baud rate: ");
         test_print_dec(baud_rate);
         test_puts(" (divider ");
@@ -319,6 +333,9 @@ static int test_baud_rate(void)
             test_print_crlf();
             return TEST_FAIL;
         }
+
+        /* Deinit the device for the next iteration */
+        _sd_destroy(&sd_device);
 
         test_puts("PASS");
         test_print_crlf();

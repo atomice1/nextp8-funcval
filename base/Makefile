@@ -10,7 +10,8 @@ TEST_DIRS = 01_post_code \
             05_vram_access \
             06_timers \
             07_screen_output \
-            08_interrupts
+            08_interrupts \
+            09_memcpy
 
 all:
 	@echo "Building all base functionality tests..."
@@ -30,16 +31,8 @@ clean:
 
 model-all: all
 	@echo "Running all tests on the model..."
-	@for dir in $(TEST_DIRS); do \
-		echo "Running $$dir (model)..."; \
-		$(MAKE) -C $$dir model || exit 1; \
-	done
-	@echo "All model runs complete!"
+	./run_all_tests.sh model
 
 sim-all: all
 	@echo "Running all tests in simulation..."
-	@for dir in $(TEST_DIRS); do \
-		echo "Running $$dir (sim)..."; \
-		$(MAKE) -C $$dir sim || exit 1; \
-	done
-	@echo "All simulations complete!"
+	./run_all_tests.sh sim

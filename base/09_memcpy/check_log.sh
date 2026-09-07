@@ -18,13 +18,13 @@ else
 fi
 
 # Check that time is non-zero (timer must have advanced)
-TIME_OUTPUT=$(grep -o "[0-9]*KiB time: [0-9]* us" "$LOG_FILE" | tail -1)
+TIME_OUTPUT=$(grep -o "KiB time: [0-9]* us" "$LOG_FILE" | tail -1 || true)
 if [ -z "$TIME_OUTPUT" ]; then
     echo "FAIL: Could not parse memcpy time" >&2
     exit 1
 fi
 
-TIME_US=$(echo "$TIME_OUTPUT" | grep -oP '\d+(?= us,)')
+TIME_US=$(echo "$TIME_OUTPUT" | grep -oE '[0-9]+' | tail -1 || true)
 if [ -z "$TIME_US" ]; then
     echo "FAIL: Could not extract time in us" >&2
     exit 1

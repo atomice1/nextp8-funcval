@@ -1,6 +1,7 @@
 #!/bin/bash
 # Common test wrapper: runs sim/model and validates log
-# Usage: run_wrapper.sh [sim|model] [rom_base] [log_file]
+# Usage: test_wrapper.sh [sim|model] [rom_base] [log_file]
+# Environment: SDCARD_IMAGE=<path> for tests that need an emulated SD card
 # Defaults: mode=model, rom_base=test, log_file=run.log
 
 set -e

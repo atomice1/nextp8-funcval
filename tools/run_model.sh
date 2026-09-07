@@ -30,6 +30,13 @@ fi
 mkdir -p "$(dirname "$LOG_FILE")"
 
 set -o pipefail
+
+# Build sQLux command line
+SQLUX_CMD=("$SQLUX_PATH" --funcval --rom1 "$ROM_ABS")
+if [ -n "$SDCARD_IMAGE" ]; then
+    SQLUX_CMD+=(--sdcard "$SDCARD_IMAGE")
+fi
+
 set -x
-exec "$SQLUX_PATH" --funcval --rom1 "$ROM_ABS" 2>&1 | tee "$LOG_FILE"
+exec "${SQLUX_CMD[@]}" 2>&1 | tee "$LOG_FILE"
 

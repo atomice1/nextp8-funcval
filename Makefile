@@ -91,44 +91,20 @@ lib-clean:
 	@echo ""
 
 # ============================================================================
-# Main Test Suite Targets
+# Main Test Suite Targets (delegated to main/Makefile)
 # ============================================================================
 
-main: lib
-	@echo "=== Building Main Test Suites ==="
-	@for dir in $(MAIN_TEST_DIRS); do \
-		echo "Building main/$$dir..."; \
-		$(MAKE) -C main/$$dir || exit 1; \
-	done
-	@echo "All main test suites built successfully!"
-	@echo ""
+main:
+	@$(MAKE) -C main
 
 main-clean:
-	@echo "=== Cleaning Main Test Suites ==="
-	@for dir in $(MAIN_TEST_DIRS); do \
-		echo "Cleaning main/$$dir..."; \
-		$(MAKE) -C main/$$dir clean; \
-	done
-	@echo "All main test suites cleaned!"
-	@echo ""
+	@$(MAKE) -C main clean
 
-main-model: main
-	@echo "=== Running Main Test Suites on Model ==="
-	@for dir in $(MAIN_TEST_DIRS); do \
-		echo "Running main/$$dir (model)..."; \
-		$(MAKE) -C main/$$dir model || exit 1; \
-	done
-	@echo "All main test model runs complete!"
-	@echo ""
+main-model:
+	@$(MAKE) -C main model-all
 
-main-sim: main
-	@echo "=== Running Main Test Suites in Simulator ==="
-	@for dir in $(MAIN_TEST_DIRS); do \
-		echo "Running main/$$dir (sim)..."; \
-		$(MAKE) -C main/$$dir sim || exit 1; \
-	done
-	@echo "All main test simulations complete!"
-	@echo ""
+main-sim:
+	@$(MAKE) -C main sim-all
 
 # ============================================================================
 # Base Test Targets

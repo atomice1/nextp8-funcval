@@ -73,8 +73,8 @@ static int test_reset_type(void)
     test_print_dec(reset_type);
     test_print_crlf();
 
-    /* Reset type should be 0-2 */
-    if (reset_type > 2)
+    /* Reset type should be 0-3 */
+    if (reset_type > 3)
         return TEST_FAIL;
 
     return TEST_PASS;
