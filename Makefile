@@ -31,7 +31,8 @@ BASE_TEST_DIRS = 01_post_code \
                  05_vram_access \
                  06_timers \
                  07_screen_output \
-                 08_interrupts
+                 08_interrupts \
+                 09_memcpy
 
 # Default target: build everything
 all: lib main base
