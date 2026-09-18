@@ -32,23 +32,13 @@ for dir in [0-9][0-9]_*/; do
         if [ "$TEST_NAME" == "00_menu" ]; then
             continue
         fi
-        echo "=== Building $TEST_NAME ==="
-        if (cd "$dir" && make clean > /dev/null && make); then
-            echo "✓ $TEST_NAME build successful"
+        echo "=== Running $TEST_NAME ($MODE) ==="
+        if (cd "$dir" && make $MODE > /dev/null 2>&1); then
+            echo "✓ $TEST_NAME $MODE successful"
             PASSED_TESTS+=("$TEST_NAME")
         else
-            echo "✗ $TEST_NAME build FAILED"
+            echo "✗ $TEST_NAME $MODE FAILED"
             FAILED_TESTS+=("$TEST_NAME")
-        fi
-
-        if [ "$MODE" != "build" ]; then
-            echo "=== Running $TEST_NAME ($MODE) ==="
-            if (cd "$dir" && make $MODE > /dev/null 2>&1); then
-                echo "✓ $TEST_NAME $MODE successful"
-            else
-                echo "✗ $TEST_NAME $MODE FAILED"
-                FAILED_TESTS+=("$TEST_NAME")
-            fi
         fi
         echo ""
     fi
