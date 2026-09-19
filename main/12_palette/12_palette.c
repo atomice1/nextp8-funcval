@@ -209,15 +209,15 @@ static int test_palette_screen_output(void)
      *   1. Copies the off-screen buffer to back frame buffer.
      *   2. Sets VFRONTREQ = !VFRONT to request the flip.
      *   3. Polls until VFRONT matches VFRONTREQ (flip has occurred). */
-    test_puts("  [DBG] vblank_count before flip: ");
+    uart_puts("  [DBG] vblank_count before flip: ");
     uart_print_hex_long(vblank_count);
-    test_print_crlf();
+    uart_print_crlf();
 
     screen_flip();
 
-    test_puts("  [DBG] vblank_count after flip: ");
+    uart_puts("  [DBG] vblank_count after flip: ");
     uart_print_hex_long(vblank_count);
-    test_print_crlf();
+    uart_print_crlf();
 
     /* screen_flip() polls VFRONT and returns right at vsync N (the flip
      * vsync).  Its VBlank interrupt may not have fired yet, so a single
@@ -228,11 +228,11 @@ static int test_palette_screen_output(void)
     wait_vsync();  /* consume vsync N (the flip vsync) */
     int vsync_timeout = wait_vsync();  /* wait for vsync N+1 (full new frame) */
 
-    test_puts("  [DBG] vblank_count after wait_vsync: ");
+    uart_puts("  [DBG] vblank_count after wait_vsync: ");
     uart_print_hex_long(vblank_count);
     if (vsync_timeout)
-        test_puts(" (TIMED OUT!)");
-    test_print_crlf();
+        uart_puts(" (TIMED OUT!)");
+    uart_print_crlf();
 
     /* Check if we're in interactive mode */
     if (platform_is_interactive) {
