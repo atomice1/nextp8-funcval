@@ -1,7 +1,9 @@
 # Makefile for Test Suite: SD Card SPI Block Device
 # Links with sdblockdevice.c and spi.c from nextp8-bsp
 
-NEXTP8_BSP = ../../../nextp8-bsp
+ifndef NEXTP8_BSP
+$(error Set NEXTP8_BSP to the path to the nextp8 BSP)
+endif
 
 # SD card image for model testing
 SDCARD_IMG = sdcard.img
@@ -20,7 +22,6 @@ include ../Makefile.common
 # Append after Makefile.common sets base values
 CPPFLAGS += -I$(NEXTP8_BSP)/include -I$(NEXTP8_BSP)/src
 CFLAGS += -DROM
-LIBS += -L$(NEXTP8_BSP)/lib -lnextp8-rom
 
 sdblockdevice.o: $(NEXTP8_BSP)/src/sdblockdevice.c
 	$(CC) $(CFLAGS) $(CPPFLAGS) -c $< -o $@

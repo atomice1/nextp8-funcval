@@ -9,10 +9,13 @@ AR = m68k-elf-ar
 RANLIB = m68k-elf-ranlib
 
 # Directories
+ifndef NEXTP8_BSP
+$(error Set NEXTP8_BSP to the path to the nextp8 BSP)
+endif
 SRC_DIR = src
 INCLUDE_DIR = include
 BUILD_DIR = build
-BSP_INCLUDE_DIR = ../../nextp8-bsp/include
+BSP_INCLUDE_DIR = $(NEXTP8_BSP)/include
 
 # Flags
 CPPFLAGS = -I$(INCLUDE_DIR) -I$(BSP_INCLUDE_DIR)

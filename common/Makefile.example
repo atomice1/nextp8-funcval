@@ -1,0 +1,27 @@
+# Example test Makefile demonstrating library usage
+
+AS = m68k-elf-as
+LD = m68k-elf-ld
+OBJCOPY = m68k-elf-objcopy
+
+ASFLAGS = -m68000 --register-prefix-optional -I../common/include
+LDFLAGS = -T../common/nextp8_base.ld -L../common
+
+TARGET = example_test
+
+all: $(TARGET).bin
+
+$(TARGET).o: $(TARGET).S
+	$(AS) $(ASFLAGS) -o $@ $<
+
+$(TARGET).elf: $(TARGET).o ../common/libfuncval.a
+	$(LD) $(LDFLAGS) -o $@ $< -lfuncval
+
+$(TARGET).bin: $(TARGET).elf
+	$(OBJCOPY) -O binary $< $@
+	@echo "Built $(TARGET).bin"
+
+clean:
+	rm -f $(TARGET).o $(TARGET).elf $(TARGET).bin
+
+.PHONY: all clean

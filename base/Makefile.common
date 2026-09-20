@@ -10,10 +10,12 @@ OBJDUMP = m68k-elf-objdump
 PYTHON = python3
 
 # Directories
+ifndef NEXTP8_BSP
+$(error Set NEXTP8_BSP to the path to the nextp8 BSP)
+endif
 COMMON_DIR = ../../common
 TOOLS_DIR = ../../tools
 BASE_DIR = ..
-BSP_DIR ?= ../../../nextp8-bsp
 
 # Files
 # Automatically set TARGET to the directory name (e.g., 01_post_code)
@@ -27,7 +29,7 @@ MEM = $(TARGET).mem
 LST = $(TARGET).lst
 
 # Flags
-CPPFLAGS = -I$(BASE_DIR)/include -I$(COMMON_DIR)/include -I$(BSP_DIR)/include
+CPPFLAGS = -I$(BASE_DIR)/include -I$(COMMON_DIR)/include -I$(NEXTP8_BSP)/include
 ASFLAGS = -m68000
 LDFLAGS = -T $(COMMON_DIR)/nextp8_funcval.ld
 
