@@ -33,7 +33,7 @@ for dir in [0-9][0-9]_*/; do
             continue
         fi
         echo "=== Running $TEST_NAME ($MODE) ==="
-        if (cd "$dir" && make $MODE > /dev/null 2>&1); then
+        if (cd "$dir" && make $MODE > build.log 2>&1); then
             echo "✓ $TEST_NAME $MODE successful"
             PASSED_TESTS+=("$TEST_NAME")
         else
