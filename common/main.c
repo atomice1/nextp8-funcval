@@ -12,15 +12,17 @@ int main(void)
 {
     int result;
 
-    /* Print welcome message */
-    uart_puts("=== nextp8 Functional Validation Test ===");
-    uart_print_crlf();
+    if (!platform_is_simulation) {
+        /* Print welcome message */
+        uart_puts("=== nextp8 Functional Validation Test ===");
+        uart_print_crlf();
 
-    /* Print platform name */
-    uart_puts("Platform: ");
-    uart_puts(platform_get_name());
-    uart_print_crlf();
-    uart_print_crlf();
+        /* Print platform name */
+        uart_puts("Platform: ");
+        uart_puts(platform_get_name());
+        uart_print_crlf();
+        uart_print_crlf();
+    }
 
     /* Initialize test framework */
     test_init();

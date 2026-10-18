@@ -45,23 +45,21 @@ static void clear_key(unsigned index)
     MMIO_REG8(_KEYBOARD_MATRIX_LATCHED + (index >> 3)) = (1 << (index & 0x7));
 }
 
-/* Wait for and read a keyboard key press
+/* Read the current keyboard scancode, or zero for none.
  */
 uint8_t read_keyboard_scancode(void)
 {
     uint8_t scancode = 0;
     volatile uint8_t *matrix = (volatile uint8_t *)_KEYBOARD_MATRIX_LATCHED;
 
-    do {
-        for (unsigned i=0;i<256;++i) {
-            bool down = is_down(matrix, i);
-            if (down) {
-                scancode = i;
-                clear_key(i);
-                break;
-            }
+    for (unsigned i=0;i<256;++i) {
+        bool down = is_down(matrix, i);
+        if (down) {
+            scancode = i;
+            clear_key(i);
+            break;
         }
-    } while (scancode == 0);
+    }
 
     return scancode;
 }

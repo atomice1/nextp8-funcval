@@ -259,9 +259,11 @@ int test_run_suite(struct test_suite *specific_suite)
     }
 
     /* Print header */
-    test_puts("=== Test Suite ===");
-    test_print_crlf();
-    test_print_crlf();
+    if (!platform_is_simulation) {
+        test_puts("=== Test Suite ===");
+        test_print_crlf();
+        test_print_crlf();
+    }
 
     /* Flip screen to show header */
     if (platform_is_model || platform_is_spectrum_next) {
@@ -270,10 +272,12 @@ int test_run_suite(struct test_suite *specific_suite)
 
     /* Outer loop: iterate through test suites */
     while (suite_ptr < suite_end) {
-        test_puts("Suite: ");
-        test_puts(suite_ptr->name);
-        test_print_crlf();
-        test_print_crlf();
+        if (!platform_is_simulation) {
+            test_puts("Suite: ");
+            test_puts(suite_ptr->name);
+            test_print_crlf();
+            test_print_crlf();
+        }
 
         /* Call suite setup function if provided */
         if (suite_ptr->setup) {

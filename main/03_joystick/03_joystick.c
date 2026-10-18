@@ -294,11 +294,6 @@ static int test_multi_button_joy0(void)
         uint32_t start_time = timer_get_us();
         test_puts("    Waiting");
         while (timer_get_us() - start_time < 5000000) {
-            char c = read_keyboard_scancode();
-            if (c == 0x22) { /* 'X' key */
-                test_puts(" SKIPPED\n");
-                return TEST_SKIP;
-            }
             uint8_t current_check = *joy_current;
             if (current_check == 0) {
                 break;
