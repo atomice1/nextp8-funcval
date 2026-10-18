@@ -30,6 +30,8 @@ static uint32_t bpb_fat1_sector;  /* First sector of FAT 1 */
 static uint32_t bpb_fat2_sector;  /* First sector of FAT 2 */
 static uint32_t bpb_data_sector;  /* First sector of data area */
 
+static void suite_cleanup(void);
+
 /* Test 1: Initialize SD card */
 static int test_sd_init(void)
 {
@@ -186,9 +188,9 @@ static int test_write_verify_pattern(void)
 {
     test_puts("  Checking test sector is zeros... ");
 
-    /* Read a sector well into the data area (10 sectors past data start) */
+    /* Read a sector in the reserved area */
     int result = _sd_read(&sd_device, block_buffer,
-                          (bpb_data_sector + 10) * BLOCK_SIZE, BLOCK_SIZE);
+                          10 * BLOCK_SIZE, BLOCK_SIZE);
 
     if (result != SD_BLOCK_DEVICE_OK) {
         test_puts("FAIL (read error)");
@@ -215,7 +217,7 @@ static int test_write_verify_pattern(void)
     }
 
     result = _sd_program(&sd_device, block_buffer,
-                         (bpb_data_sector + 10) * BLOCK_SIZE, BLOCK_SIZE);
+                         10 * BLOCK_SIZE, BLOCK_SIZE);
 
     if (result != SD_BLOCK_DEVICE_OK) {
         test_puts("FAIL (write error)");
@@ -229,7 +231,7 @@ static int test_write_verify_pattern(void)
     memset(compare_buffer, 0, BLOCK_SIZE);
 
     result = _sd_read(&sd_device, compare_buffer,
-                      (bpb_data_sector + 10) * BLOCK_SIZE, BLOCK_SIZE);
+                      10 * BLOCK_SIZE, BLOCK_SIZE);
 
     if (result != SD_BLOCK_DEVICE_OK) {
         test_puts("FAIL (read error)");
@@ -255,6 +257,9 @@ static int test_write_verify_pattern(void)
 /* Test 6: Check SPI can operate up to 11,000,000 baud rate */
 static int test_baud_rate(void)
 {
+    /* Cleanup at old baud rate */
+    suite_cleanup();
+
     /* Deinitialize the existing sdspi instance first */
     _sd_destroy(&sd_device);
 
@@ -352,12 +357,14 @@ static void suite_cleanup(void)
     if (!write_attempted)
         return;
 
+    write_attempted = 0;
+
     test_puts("  Cleanup: restoring zeros to test sector... ");
 
     memset(block_buffer, 0, BLOCK_SIZE);
 
     int result = _sd_program(&sd_device, block_buffer,
-                             (bpb_data_sector + 10) * BLOCK_SIZE, BLOCK_SIZE);
+                             10 * BLOCK_SIZE, BLOCK_SIZE);
 
     if (result != SD_BLOCK_DEVICE_OK) {
         test_puts("FAIL (write error)");
@@ -366,7 +373,7 @@ static void suite_cleanup(void)
     }
 
     result = _sd_read(&sd_device, block_buffer,
-                      (bpb_data_sector + 10) * BLOCK_SIZE, BLOCK_SIZE);
+                      10 * BLOCK_SIZE, BLOCK_SIZE);
 
     if (result != SD_BLOCK_DEVICE_OK) {
         test_puts("FAIL (read error)");
