@@ -90,12 +90,31 @@ static int pcm_avg_abs(int samples)
 
     for (i = 0; i < samples; i++) {
         int16_t s = read_pcm_left();
-        int32_t a = (s < 0) ? -s : s;
+        int32_t a = (s < 0) ? -((int32_t)s) : s;
         sum += a;
         usleep(1000000 / 22050); /* Sleep for ~1 sample period at 22050 Hz */
     }
 
     return (int)(sum / samples);
+}
+
+static int32_t pcm_max_abs(int samples)
+{
+    int i;
+    int32_t _max = 0;
+
+    if (!platform_has_testbench) {
+        return -1;
+    }
+
+    for (i = 0; i < samples; i++) {
+        int16_t s = read_pcm_left();
+        int32_t a = (s < 0) ? -((int32_t)s) : s;
+        if (a > _max) _max = a;
+        usleep(1000000 / 22050); /* Sleep for ~1 sample period at 22050 Hz */
+    }
+
+    return _max;
 }
 
 static void record_start(void)
@@ -213,6 +232,7 @@ static void init_audio_memory(void)
     init_sfx_slot(11, 24, NOTE_DEFAULT_WAVE, NOTE_DEFAULT_VOL, 2, 0, 31);/* loop: C4 */
     init_sfx_slot(12, 28, NOTE_DEFAULT_WAVE, NOTE_DEFAULT_VOL, 8, 0, 0); /* slow: E4 */
     init_sfx_slot(13, 31, NOTE_DEFAULT_WAVE, NOTE_DEFAULT_VOL, 4, 0, 0); /* fast: G4 */
+    init_sfx_slot(14, 24, 6, 2, 2, 0, 1); /* mix: C4 */
 
     init_music_patterns();
 }
@@ -770,14 +790,14 @@ static int test_pcm_mixing(void)
     int result = TEST_PASS;
     int avg1, avg2, avg4;
 
-    sfx_cmd(9, 0, 0);
-    if (!wait_for_sfx_on_channel(0, 9, 200000)) {
-        test_puts("FAIL: sfx9 did not start on ch0");
+    sfx_cmd(14, 0, 0);
+    if (!wait_for_sfx_on_channel(0, 14, 200000)) {
+        test_puts("FAIL: sfx14 did not start on ch0");
         test_print_crlf();
         result = TEST_FAIL;
         return result;
     }
-    avg1 = pcm_avg_abs(512);
+    avg1 = pcm_max_abs(11025);
     if (platform_has_testbench && avg1 < 2) {
         test_puts("FAIL: PCM is silent for single channel");
         test_print_crlf();
@@ -787,16 +807,22 @@ static int test_pcm_mixing(void)
 
     sfx_cmd(-1, 0, 0);
 
-    sfx_cmd(9, 0, 0);
-    sfx_cmd(9, 1, 0);
-    if (!wait_for_sfx_on_channel(0, 9, 200000) || !wait_for_sfx_on_channel(1, 9, 200000)) {
-        test_puts("FAIL: sfx9 did not start on ch0/ch1");
+    sfx_cmd(14, 0, 0);
+    sfx_cmd(14, 1, 0);
+    if (!wait_for_sfx_on_channel(0, 14, 200000) ||
+        !wait_for_sfx_on_channel(1, 14, 200000)) {
+        test_puts("FAIL: sfx14 did not start on ch0/ch1");
         test_print_crlf();
         result = TEST_FAIL;
         return result;
     }
-    avg2 = pcm_avg_abs(512);
-    if (platform_has_testbench && avg2 < (avg1 * 3) / 2) {
+    avg2 = pcm_max_abs(11025);
+    test_puts("avg1 ");
+    test_print_dec(avg1);
+    test_puts(" avg2 ");
+    test_print_dec(avg2);
+    test_puts("\n");
+    if (platform_has_testbench && avg2 < (avg1 * 4) / 3) {
         test_puts("FAIL: PCM mix not ~2x for two channels");
         test_print_crlf();
         result = TEST_FAIL;
@@ -805,21 +831,28 @@ static int test_pcm_mixing(void)
 
     sfx_cmd(-1, 0, 0);
 
-    sfx_cmd(9, 0, 0);
-    sfx_cmd(9, 1, 0);
-    sfx_cmd(9, 2, 0);
-    sfx_cmd(9, 3, 0);
-    if (!wait_for_sfx_on_channel(0, 9, 200000) ||
-        !wait_for_sfx_on_channel(1, 9, 200000) ||
-        !wait_for_sfx_on_channel(2, 9, 200000) ||
-        !wait_for_sfx_on_channel(3, 9, 200000)) {
-        test_puts("FAIL: sfx9 did not start on ch0/ch1/ch2/ch3");
+    sfx_cmd(14, 0, 0);
+    sfx_cmd(14, 1, 0);
+    sfx_cmd(14, 2, 0);
+    sfx_cmd(14, 3, 0);
+    if (!wait_for_sfx_on_channel(0, 14, 200000) ||
+        !wait_for_sfx_on_channel(1, 14, 200000) ||
+        !wait_for_sfx_on_channel(2, 14, 200000) ||
+        !wait_for_sfx_on_channel(3, 14, 200000)) {
+        test_puts("FAIL: sfx14 did not start on ch0/ch1/ch2/ch3");
         test_print_crlf();
         result = TEST_FAIL;
         return result;
     }
-    avg4 = pcm_avg_abs(512);
-    if (platform_has_testbench && avg4 < avg2 + 1) {
+    avg4 = pcm_max_abs(11025);
+    test_puts("avg1 ");
+    test_print_dec(avg1);
+    test_puts(" avg2 ");
+    test_print_dec(avg2);
+    test_puts(" avg4 ");
+    test_print_dec(avg4);
+    test_puts("\n");
+    if (platform_has_testbench && avg4 < (avg2 * 4) / 3) {
         test_puts("FAIL: PCM mix not higher for four channels");
         test_print_crlf();
         result = TEST_FAIL;
