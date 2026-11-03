@@ -22,12 +22,12 @@ _start:
 
     /* Test 1.1: Single POST Code Write */
 test_1_1:
-    SET_POST(IMM(0x01))
+    SET_POST(IMM(0x06))
     nop
     nop
     nop
     nop
-    SET_POST(IMM(0x02))
+    SET_POST(IMM(0x07))
     nop
     nop
     nop

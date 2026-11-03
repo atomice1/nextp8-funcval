@@ -11,8 +11,8 @@ if [ ! -f "$LOG_FILE" ]; then
 fi
 
 EXPECTED_POSTS=(
-    1
-    2
+    6
+    7
     63
     21
     42
