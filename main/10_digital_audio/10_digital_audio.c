@@ -372,7 +372,9 @@ static int test_address_advance(void)
 /* Helper: stop DA playback - used as per-test cleanup */
 static void cleanup_stop_playback(void)
 {
+    /* Stop playback and restore the default 22.05 kHz sample period */
     MMIO_REG16(_DA_CONTROL) = 0x0000;
+    MMIO_REG16(_DA_PERIOD) = (DA_CLOCK_FREQ + 22050 / 2) / 22050;
 }
 
 /* Helper: wait for audio to finish or be evaluated.
