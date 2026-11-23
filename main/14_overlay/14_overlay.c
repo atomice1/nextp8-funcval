@@ -12,6 +12,7 @@
 #include "mmio.h"
 
 #define PALETTE_BACK_BASE  0xc08000
+#define PALETTE_FRONT_BASE 0xc08010
 
 #define COLOR_RED_IDX   8
 #define COLOR_GREEN_IDX 11
@@ -51,26 +52,6 @@ static void overlay_set_control(uint8_t key_color, bool enable)
     MMIO_REG8(_OVERLAY_CONTROL) = (enable ? _OVERLAY_ENABLE_BIT : 0) | (key_color & _OVERLAY_TRANSPARENT_MASK);
 }
 
-static void flip_buffers(void)
-{
-    uint8_t vfront_before = MMIO_REG8(_VFRONT);
-    MMIO_REG8(_VFRONTREQ) = !vfront_before;
-
-    uint64_t start_time = MMIO_REG64(_UTIMER_1MHZ);
-    while (MMIO_REG8(_VFRONT) == vfront_before) {
-        if ((MMIO_REG64(_UTIMER_1MHZ) - start_time) > 100000) {
-            break;
-        }
-    }
-
-    /* flip_buffers() returns the moment vsync N fires (VFRONT toggles).
-     * The VGA model hasn't captured the new frame yet at that instant.
-     * First wait_vsync() consumes vsync N; second waits for vsync N+1
-     * at which point the model has captured a complete new frame. */
-    wait_vsync();
-    wait_vsync();
-}
-
 static uint16_t read_vga_pixel(uint16_t x, uint16_t y)
 {
     volatile uint16_t *fb = (volatile uint16_t *)FUNCVAL_VGA_FB;
@@ -100,19 +81,37 @@ static void draw_horizontal_bars(uint8_t *buf)
     }
 }
 
-static void draw_vertical_bars(uint8_t *buf)
+/* Draw four vertical bars on the screen layer. They are drawn in the screen
+ * library's off-screen buffer, which screen_flip() copies to the back buffer
+ * at every flip, so they stay on screen while test output is printed. */
+static void draw_screen_vertical_bars(void)
 {
-    for (int y = 0; y < 128; y++) {
-        uint8_t *row = buf + (y * 64);
-        for (int bar = 0; bar < 4; bar++) {
-            uint8_t color = bar_colors[bar];
-            uint8_t color_byte = (uint8_t)((color << 4) | color);
-            int offset = bar * 16;
-            for (int i = 0; i < 16; i++) {
-                row[offset + i] = color_byte;
-            }
-        }
+    screen_clear();
+    for (int bar = 0; bar < 4; bar++) {
+        screen_fill_rect(bar * 32, 0, 32, 128, bar_colors[bar]);
     }
+}
+
+/* Show an overlay: draw it in the overlay back buffer, flip, then draw it
+ * again in the new overlay back buffer, so that both overlay buffers hold it
+ * and it is retained whenever the screen is flipped. The screen layer (the
+ * off-screen buffer) is flipped along with it. Returns once the VGA model
+ * has captured a complete frame. */
+static void show_overlay(void (*draw)(uint8_t *buf))
+{
+    for (int pass = 0; pass < 2; pass++) {
+        clear_buffer((uint8_t *)_OVERLAY_BACK_BUFFER_BASE);
+        if (draw)
+            draw((uint8_t *)_OVERLAY_BACK_BUFFER_BASE);
+        screen_flip();
+    }
+
+    /* screen_flip() returns the moment vsync N fires (VFRONT toggles).
+     * The VGA model hasn't captured the new frame yet at that instant.
+     * First wait_vsync() consumes vsync N; second waits for vsync N+1
+     * at which point the model has captured a complete new frame. */
+    wait_vsync();
+    wait_vsync();
 }
 
 static int verify_pixel(uint16_t x, uint16_t y, uint16_t expected)
@@ -161,13 +160,9 @@ static int test_overlay_horizontal_bars(void)
     test_puts("  Scenario 2: overlay horizontal bars... ");
     test_print_crlf();
 
-    clear_buffer((uint8_t *)_BACK_BUFFER_BASE);
-    clear_buffer((uint8_t *)_OVERLAY_BACK_BUFFER_BASE);
-    clear_buffer((uint8_t *)_OVERLAY_FRONT_BUFFER_BASE);
-
-    draw_horizontal_bars((uint8_t *)_OVERLAY_BACK_BUFFER_BASE);
+    screen_clear();
     overlay_set_control(0, true);
-    flip_buffers();
+    show_overlay(draw_horizontal_bars);
 
     if (platform_has_testbench) {
         int errors = 0;
@@ -199,14 +194,9 @@ static int test_overlay_key_transparency(void)
     test_puts("  Scenario 3: overlay key transparency... ");
     test_print_crlf();
 
-    clear_buffer((uint8_t *)_BACK_BUFFER_BASE);
-    clear_buffer((uint8_t *)_OVERLAY_BACK_BUFFER_BASE);
-
-    draw_vertical_bars((uint8_t *)_BACK_BUFFER_BASE);
-    draw_horizontal_bars((uint8_t *)_OVERLAY_BACK_BUFFER_BASE);
-
+    draw_screen_vertical_bars();
     overlay_set_control(COLOR_GREEN_IDX, true);
-    flip_buffers();
+    show_overlay(draw_horizontal_bars);
 
     if (platform_has_testbench) {
         int errors = 0;
@@ -250,20 +240,20 @@ static int test_overlay_palette_independence(void)
     test_puts("  Scenario 4: overlay ignores back palette... ");
     test_print_crlf();
 
-    clear_buffer((uint8_t *)_BACK_BUFFER_BASE);
-    clear_buffer((uint8_t *)_OVERLAY_BACK_BUFFER_BASE);
-    clear_buffer((uint8_t *)_OVERLAY_FRONT_BUFFER_BASE);
-
-    draw_horizontal_bars((uint8_t *)_OVERLAY_BACK_BUFFER_BASE);
+    screen_clear();
     overlay_set_control(0, true);
 
+    /* Change the screen palette (both the back and front copies, so the
+     * change holds whichever buffer is displayed) */
     volatile uint8_t *palette_back = (volatile uint8_t *)PALETTE_BACK_BASE;
-    palette_back[COLOR_RED_IDX] = 0;
-    palette_back[COLOR_GREEN_IDX] = 1;
-    palette_back[COLOR_BLUE_IDX] = 2;
-    palette_back[COLOR_WHITE_IDX] = 3;
+    volatile uint8_t *palette_front = (volatile uint8_t *)PALETTE_FRONT_BASE;
+    static const uint8_t new_colour[4] = { 0, 1, 2, 3 };
+    for (int i = 0; i < 4; i++) {
+        palette_back[bar_colors[i]] = new_colour[i];
+        palette_front[bar_colors[i]] = new_colour[i];
+    }
 
-    flip_buffers();
+    show_overlay(draw_horizontal_bars);
 
     if (platform_has_testbench) {
         int errors = 0;
