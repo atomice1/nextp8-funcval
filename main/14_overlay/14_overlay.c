@@ -289,13 +289,17 @@ static void suite_setup(void)
 /* Test suite cleanup */
 static void suite_cleanup(void)
 {
+    screen_reset_state();
     if (platform_is_simulation)
         MMIO_REG16(FUNCVAL_MODEL_DEBUG_VGA) = 0;
 }
 
 /* Test suite */
+/* Every test case disables the overlay and restores the default display
+ * state (palettes, overlay buffers) when it finishes, whether it passed or
+ * not. */
 TEST_SUITE_SETUP_CLEANUP(14_overlay, suite_setup, suite_cleanup,
-           overlay_buffer_isolation,
-           overlay_horizontal_bars,
-           overlay_key_transparency,
-           overlay_palette_independence);
+           TEST_CASE_SETUP_CLEANUP(overlay_buffer_isolation, NULL, screen_reset_state),
+           TEST_CASE_SETUP_CLEANUP(overlay_horizontal_bars, NULL, screen_reset_state),
+           TEST_CASE_SETUP_CLEANUP(overlay_key_transparency, NULL, screen_reset_state),
+           TEST_CASE_SETUP_CLEANUP(overlay_palette_independence, NULL, screen_reset_state));
