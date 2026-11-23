@@ -52,7 +52,7 @@ static int test_mouse_movement_axis(int16_t x_delta, int16_t y_delta, int16_t z_
 
         while (timer_get_us() - start_time < 10000000) {
             char c = read_keyboard_scancode();
-            if (c == 0x22) { /* 'X' key */
+            if (c == SCANCODE_X) {
                 return TEST_SKIP;
             }
 
@@ -155,7 +155,7 @@ static int test_mouse_button_input(uint8_t button_bits, const char *description)
 
         while (timer_get_us() - start_time < 10000000) {
             char c = read_keyboard_scancode();
-            if (c == 0x22) { /* 'X' key */
+            if (c == SCANCODE_X) {
                 return TEST_SKIP;
             }
 
@@ -205,7 +205,7 @@ static int test_mouse_button_input(uint8_t button_bits, const char *description)
 
         while (timer_get_us() - start_time < 5000000) {
             char c = read_keyboard_scancode();
-            if (c == 0x22) { /* 'X' key */
+            if (c == SCANCODE_X) {
                 return TEST_SKIP;
             }
 

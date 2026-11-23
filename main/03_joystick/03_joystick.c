@@ -69,7 +69,7 @@ static int test_joystick_input(int joy_num, uint8_t expected_bits, const char *d
 
         while (timer_get_us() - start_time < 10000000) {
             char c = read_keyboard_scancode();
-            if (c == 0x22) { /* 'X' key */
+            if (c == SCANCODE_X) {
                 return TEST_SKIP;
             }
 
@@ -119,7 +119,7 @@ static int test_joystick_input(int joy_num, uint8_t expected_bits, const char *d
 
         while (timer_get_us() - start_time < 5000000) {
             char c = read_keyboard_scancode();
-            if (c == 0x22) { /* 'X' key */
+            if (c == SCANCODE_X) {
                 return TEST_SKIP;
             }
 
@@ -252,7 +252,7 @@ static int test_multi_button_joy0(void)
 
         while (timer_get_us() - start_time < 10000000) {
             char c = read_keyboard_scancode();
-            if (c == 0x22) { /* 'X' key */
+            if (c == SCANCODE_X) {
                 return TEST_SKIP;
             }
             uint8_t current = *joy_current;

@@ -151,6 +151,10 @@ void screen_print_hex_byte(uint8_t value);
 void screen_print_dec(uint32_t value);
 
 /* Keyboard input functions */
+/* USB HID scancodes (as used by _KEYBOARD_MATRIX) of the keys used to
+ * answer interactive tests: Z = pass/yes, X = fail/skip/no */
+#define SCANCODE_Z          0x1D
+#define SCANCODE_X          0x1B
 void wait_for_any_key(void);
 uint8_t read_keyboard_scancode(void);
 char read_keyboard_char(void);

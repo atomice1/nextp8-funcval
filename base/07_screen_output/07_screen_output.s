@@ -19,9 +19,9 @@
 #include "base_macros.h"
 #include "funcval_tb.h"
 
-/* Keyboard scancodes */
-#define SCANCODE_Z              0x1A    /* Z key - validation pass */
-#define SCANCODE_X              0x22    /* X key - validation fail */
+/* Keyboard scancodes (USB HID, as used by _KEYBOARD_MATRIX) */
+#define SCANCODE_Z              0x1D    /* Z key - validation pass */
+#define SCANCODE_X              0x1B    /* X key - validation fail */
 
 /* Interrupt flags */
 .section .bss
@@ -257,13 +257,13 @@ wait_key_loop:
     /* Read latched keyboard matrix */
     move.l  #_KEYBOARD_MATRIX_LATCHED, a0
 
-    /* Check Z key (scancode 0x1A = 26)
+    /* Check Z key (USB HID scancode 0x1D = 29)
      * Byte offset = 26 / 8 = 3, Bit offset = 26 % 8 = 2 */
     move.b  (SCANCODE_Z / 8)(a0), d0
     btst    #(SCANCODE_Z % 8), d0
     bne.s   validation_pass
 
-    /* Check X key (scancode 0x22 = 34)
+    /* Check X key (USB HID scancode 0x1B = 27)
      * Byte offset = 34 / 8 = 4, Bit offset = 34 % 8 = 2 */
     move.b  (SCANCODE_X / 8)(a0), d0
     btst    #(SCANCODE_X % 8), d0
