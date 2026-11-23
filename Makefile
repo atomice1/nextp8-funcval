@@ -1,11 +1,18 @@
 # nextp8 Functional Validation Makefile
 # Top-level Makefile for building and running all tests
 
+PROJECT_DIR := $(shell pwd)
+SCRIPTS_DIR := $(PROJECT_DIR)/scripts
+BUILD_DIR := $(PROJECT_DIR)/build
+NEXTP8_LOADER_DIR := $(PROJECT_DIR)/../nextp8-loader
+NEXTP8_LOADER_BIN ?= $(NEXTP8_LOADER_DIR)/build/loader.bin
+
 .PHONY: all clean help
 .PHONY: lib lib-clean
 .PHONY: base base-clean base-model base-sim
 .PHONY: main main-clean main-model main-sim
 .PHONY: test-all test-clean test-model test-sim
+.PHONY: release sdcard
 
 # Main test suite directories (relative to main/)
 MAIN_TEST_DIRS = 01_version_info \
@@ -167,3 +174,21 @@ test-model: main-model base-model
 test-sim: main-sim base-sim
 	@echo ""
 	@echo "=== All Tests in Simulator Complete ==="
+
+# ============================================================================
+# Release and SD Card Targets
+# ============================================================================
+
+release: $(NEXTP8_LOADER_BIN)
+	@echo "Creating release zip..."
+	@$(SCRIPTS_DIR)/make-release.sh $(BUILD_DIR)/nextp8-funcval_$$(python3 $(SCRIPTS_DIR)/gen-version.py).zip
+	@echo "Release zip created: $(BUILD_DIR)/nextp8-funcval_$$(python3 $(SCRIPTS_DIR)/gen-version.py).zip"
+
+sdcard: release
+	@echo "Creating SD card image..."
+	. $(PROJECT_DIR)/../venv/bin/activate && \
+	python3 $(PROJECT_DIR)/../scripts/make-sdcard.py \
+		-o $(BUILD_DIR)/sdcard.img \
+		-z $(BUILD_DIR)/nextp8-funcval_$$(python3 $(SCRIPTS_DIR)/gen-version.py).zip \
+		-s 64
+	@echo "SD card image created at $(BUILD_DIR)/sdcard.img"
