@@ -364,6 +364,9 @@ static int test_builtin_key_input_check(uint32_t reg, uint8_t col_mask, uint16_t
     volatile uint8_t *matrix = (volatile uint8_t *)_KEYBOARD_MATRIX;
     volatile uint8_t *matrix_latched = (volatile uint8_t *)_KEYBOARD_MATRIX_LATCHED;
 
+    /* Clear any earlier press of this key, so only a new press is detected */
+    clear_latched_bit(matrix_bit);
+
     /* Step 1: Press key via built-in keyboard matrix register */
     set_keyboard_matrix_key(reg, col_mask, 1, key_name);
 

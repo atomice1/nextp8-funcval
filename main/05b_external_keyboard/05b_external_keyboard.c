@@ -359,6 +359,9 @@ static int key_input_check(uint16_t ps2_scancode, uint16_t usb_scancode, const c
     volatile uint8_t *matrix = (volatile uint8_t *)_KEYBOARD_MATRIX;
     volatile uint8_t *matrix_latched = (volatile uint8_t *)_KEYBOARD_MATRIX_LATCHED;
 
+    /* Clear any earlier press of this key, so only a new press is detected */
+    matrix_latched[(usb_scancode & 0xFF) >> 3] = (uint8_t)(1u << (usb_scancode & 0x7));
+
     /* Step 1: Send key press (simulation: write scancode, hardware: prompt user) */
     send_key_press(ps2_scancode, key_name);
 
