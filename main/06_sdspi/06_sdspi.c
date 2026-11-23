@@ -90,8 +90,14 @@ static int test_read_boot_sector(void)
     uint8_t  num_fats         = block_buffer[0x10];
     uint16_t root_entry_count = (uint16_t)block_buffer[0x11] |
                                  ((uint16_t)block_buffer[0x12] << 8);
-    uint16_t fat_size         = (uint16_t)block_buffer[0x16] |
-                                 ((uint16_t)block_buffer[0x17] << 8);
+    /* BPB_FATSz16; FAT32 volumes set it to 0 and use BPB_FATSz32 at 0x24 */
+    uint32_t fat_size         = (uint32_t)block_buffer[0x16] |
+                                 ((uint32_t)block_buffer[0x17] << 8);
+    if (fat_size == 0)
+        fat_size = (uint32_t)block_buffer[0x24] |
+                   ((uint32_t)block_buffer[0x25] << 8) |
+                   ((uint32_t)block_buffer[0x26] << 16) |
+                   ((uint32_t)block_buffer[0x27] << 24);
     uint32_t root_dir_sectors = ((uint32_t)root_entry_count * 32 + BLOCK_SIZE - 1)
                                  / BLOCK_SIZE;
 
