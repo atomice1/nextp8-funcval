@@ -98,37 +98,37 @@ static int test_mouse_movement_axis(int16_t x_delta, int16_t y_delta, int16_t z_
     /* Check movement in expected direction */
     if (x_delta > 0 && actual_delta_x <= 0) {
         test_puts("3. X movement wrong direction: ");
-        uart_print_hex_word((uint16_t)actual_delta_x);
+        test_print_hex_word((uint16_t)actual_delta_x);
         test_puts("\n");
         return TEST_FAIL;
     }
     if (x_delta < 0 && actual_delta_x >= 0) {
         test_puts("3. X movement wrong direction: ");
-        uart_print_hex_word((uint16_t)actual_delta_x);
+        test_print_hex_word((uint16_t)actual_delta_x);
         test_puts("\n");
         return TEST_FAIL;
     }
     if (y_delta > 0 && actual_delta_y <= 0) {
         test_puts("3. Y movement wrong direction: ");
-        uart_print_hex_word((uint16_t)actual_delta_y);
+        test_print_hex_word((uint16_t)actual_delta_y);
         test_puts("\n");
         return TEST_FAIL;
     }
     if (y_delta < 0 && actual_delta_y >= 0) {
         test_puts("3. Y movement wrong direction: ");
-        uart_print_hex_word((uint16_t)actual_delta_y);
+        test_print_hex_word((uint16_t)actual_delta_y);
         test_puts("\n");
         return TEST_FAIL;
     }
     if (z_delta > 0 && actual_delta_z <= 0) {
         test_puts("3. Z movement wrong direction: ");
-        uart_print_hex_word((uint16_t)actual_delta_z);
+        test_print_hex_word((uint16_t)actual_delta_z);
         test_puts("\n");
         return TEST_FAIL;
     }
     if (z_delta < 0 && actual_delta_z >= 0) {
         test_puts("3. Z movement wrong direction: ");
-        uart_print_hex_word((uint16_t)actual_delta_z);
+        test_print_hex_word((uint16_t)actual_delta_z);
         test_puts("\n");
         return TEST_FAIL;
     }
@@ -181,7 +181,7 @@ static int test_mouse_button_input(uint8_t button_bits, const char *description)
     uint8_t current = *mouse_buttons;
     if ((current & button_bits) != button_bits) {
         test_puts("2. MOUSE_BUTTONS: 0x");
-        uart_print_hex_word(current);
+        test_print_hex_word(current);
         test_puts("\n");
         return TEST_FAIL;
     }
@@ -190,7 +190,7 @@ static int test_mouse_button_input(uint8_t button_bits, const char *description)
     uint8_t latched = *mouse_buttons_latched;
     if ((latched & button_bits) != button_bits) {
         test_puts("3. MOUSE_BUTTONS_LATCHED: 0x");
-        uart_print_hex_word(latched);
+        test_print_hex_word(latched);
         test_puts("\n");
         return TEST_FAIL;
     }
@@ -226,7 +226,7 @@ static int test_mouse_button_input(uint8_t button_bits, const char *description)
     current = *mouse_buttons;
     if (current != 0) {
         test_puts("5. MOUSE_BUTTONS: 0x");
-        uart_print_hex_word(current);
+        test_print_hex_word(current);
         test_puts("\n");
         return TEST_FAIL;
     }
@@ -235,7 +235,7 @@ static int test_mouse_button_input(uint8_t button_bits, const char *description)
     latched = *mouse_buttons_latched;
     if ((latched & button_bits) != button_bits) {
         test_puts("6. MOUSE_BUTTONS_LATCHED: 0x");
-        uart_print_hex_word(latched);
+        test_print_hex_word(latched);
         test_puts("\n");
         return TEST_FAIL;
     }
@@ -248,7 +248,7 @@ static int test_mouse_button_input(uint8_t button_bits, const char *description)
     latched = *mouse_buttons_latched;
     if ((latched & button_bits) != 0) {
         test_puts("8. MOUSE_BUTTONS_LATCHED: 0x");
-        uart_print_hex_word(latched);
+        test_print_hex_word(latched);
         test_puts("\n");
         return TEST_FAIL;
     }
@@ -335,7 +335,7 @@ static int test_multi_button_latching(void)
     uint8_t latched = *mouse_buttons_latched;
     if ((latched & (MOUSE_BTN_LEFT | MOUSE_BTN_RIGHT)) != (MOUSE_BTN_LEFT | MOUSE_BTN_RIGHT)) {
         test_puts("Both buttons not latched: 0x");
-        uart_print_hex_word(latched);
+        test_print_hex_word(latched);
         test_puts("\n");
         return TEST_FAIL;
     }
@@ -346,14 +346,14 @@ static int test_multi_button_latching(void)
 
     if (latched & MOUSE_BTN_LEFT) {
         test_puts("Left button not cleared: 0x");
-        uart_print_hex_word(latched);
+        test_print_hex_word(latched);
         test_puts("\n");
         return TEST_FAIL;
     }
 
     if (!(latched & MOUSE_BTN_RIGHT)) {
         test_puts("Right button cleared unexpectedly: 0x");
-        uart_print_hex_word(latched);
+        test_print_hex_word(latched);
         test_puts("\n");
         return TEST_FAIL;
     }
@@ -364,7 +364,7 @@ static int test_multi_button_latching(void)
 
     if (latched & (MOUSE_BTN_LEFT | MOUSE_BTN_RIGHT)) {
         test_puts("Buttons not both cleared: 0x");
-        uart_print_hex_word(latched);
+        test_print_hex_word(latched);
         test_puts("\n");
         return TEST_FAIL;
     }

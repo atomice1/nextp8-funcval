@@ -59,7 +59,7 @@ static uint32_t map_coord_for_transform(uint8_t mode, uint16_t x, uint16_t y)
 static int run_transform_case(uint8_t mode)
 {
     test_puts("  Testing screen transform mode: ");
-    uart_print_hex_byte(mode);
+    test_print_hex_byte(mode);
     test_print_crlf();
 
     /* set transform register (0x8000a1) */
@@ -103,7 +103,7 @@ static int run_transform_case(uint8_t mode)
         }
     } else if (platform_is_interactive) {
         test_puts("  Inspect display for transform mode: ");
-        uart_print_hex_byte(mode);
+        test_print_hex_byte(mode);
         test_print_crlf();
         screen_flip();
         wait_for_any_key();

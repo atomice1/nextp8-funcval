@@ -61,11 +61,11 @@ static int test_back_palette_readback(void)
         uint16_t readback = palette_back[i];
         if (readback != test_values[i]) {
             test_puts("    Slot ");
-            uart_print_hex_word(i);
+            test_print_hex_word(i);
             test_puts(": expected 0x");
-            uart_print_hex_word(test_values[i]);
+            test_print_hex_word(test_values[i]);
             test_puts(", got 0x");
-            uart_print_hex_word(readback);
+            test_print_hex_word(readback);
             test_print_crlf();
             errors++;
         }
@@ -73,7 +73,7 @@ static int test_back_palette_readback(void)
 
     if (errors > 0) {
         test_puts("  FAIL (");
-        uart_print_hex_word(errors);
+        test_print_hex_word(errors);
         test_puts(" errors)");
         test_print_crlf();
         return TEST_FAIL;
@@ -128,11 +128,11 @@ static int test_palette_flip(void)
         uint16_t front_val = palette_front[i];
         if (front_val != unique_values[i]) {
             test_puts("    Slot ");
-            uart_print_hex_word(i);
+            test_print_hex_word(i);
             test_puts(": expected 0x");
-            uart_print_hex_word(unique_values[i]);
+            test_print_hex_word(unique_values[i]);
             test_puts(", got 0x");
-            uart_print_hex_word(front_val);
+            test_print_hex_word(front_val);
             test_print_crlf();
             errors++;
         }
@@ -140,7 +140,7 @@ static int test_palette_flip(void)
 
     if (errors > 0) {
         test_puts("  FAIL (");
-        uart_print_hex_word(errors);
+        test_print_hex_word(errors);
         test_puts(" errors)");
         test_print_crlf();
         return TEST_FAIL;
@@ -209,15 +209,15 @@ static int test_palette_screen_output(void)
      *   1. Copies the off-screen buffer to back frame buffer.
      *   2. Sets VFRONTREQ = !VFRONT to request the flip.
      *   3. Polls until VFRONT matches VFRONTREQ (flip has occurred). */
-    uart_puts("  [DBG] vblank_count before flip: ");
-    uart_print_hex_long(vblank_count);
-    uart_print_crlf();
+    test_puts("  [DBG] vblank_count before flip: ");
+    test_print_hex_long(vblank_count);
+    test_print_crlf();
 
     screen_flip();
 
-    uart_puts("  [DBG] vblank_count after flip: ");
-    uart_print_hex_long(vblank_count);
-    uart_print_crlf();
+    test_puts("  [DBG] vblank_count after flip: ");
+    test_print_hex_long(vblank_count);
+    test_print_crlf();
 
     /* screen_flip() polls VFRONT and returns right at vsync N (the flip
      * vsync).  Its VBlank interrupt may not have fired yet, so a single
@@ -228,11 +228,11 @@ static int test_palette_screen_output(void)
     wait_vsync();  /* consume vsync N (the flip vsync) */
     int vsync_timeout = wait_vsync();  /* wait for vsync N+1 (full new frame) */
 
-    uart_puts("  [DBG] vblank_count after wait_vsync: ");
-    uart_print_hex_long(vblank_count);
+    test_puts("  [DBG] vblank_count after wait_vsync: ");
+    test_print_hex_long(vblank_count);
     if (vsync_timeout)
-        uart_puts(" (TIMED OUT!)");
-    uart_print_crlf();
+        test_puts(" (TIMED OUT!)");
+    test_print_crlf();
 
     /* Check if we're in interactive mode */
     if (platform_is_interactive) {
@@ -261,13 +261,13 @@ static int test_palette_screen_output(void)
 
             if (pixel != expected) {
                 test_puts("    Stripe ");
-                uart_print_hex_word(i);
+                test_print_hex_word(i);
                 test_puts(" (");
                 test_puts(pico8_colors[pico8_idx].name);
                 test_puts("): expected 0x");
-                uart_print_hex_word(expected);
+                test_print_hex_word(expected);
                 test_puts(", got 0x");
-                uart_print_hex_word(pixel);
+                test_print_hex_word(pixel);
                 test_print_crlf();
                 errors++;
                 if (errors >= 5)
@@ -277,7 +277,7 @@ static int test_palette_screen_output(void)
 
         if (errors > 0) {
             test_puts("  FAIL (");
-            uart_print_hex_word(errors);
+            test_print_hex_word(errors);
             test_puts(" pixel mismatches)");
             test_print_crlf();
             return TEST_FAIL;

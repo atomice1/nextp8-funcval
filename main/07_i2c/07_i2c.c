@@ -188,23 +188,23 @@ static void print_datetime(unsigned date, unsigned month, unsigned year,
 {
     test_puts("  Date: 20");
     if (year >= 2000) year -= 2000;
-    if (year < 10) uart_write_byte('0');
-    uart_print_dec(year);
-    uart_write_byte('-');
-    if (month < 10) uart_write_byte('0');
-    uart_print_dec(month);
-    uart_write_byte('-');
-    if (date < 10) uart_write_byte('0');
-    uart_print_dec(date);
+    if (year < 10) test_puts("0");
+    test_print_dec(year);
+    test_puts("-");
+    if (month < 10) test_puts("0");
+    test_print_dec(month);
+    test_puts("-");
+    if (date < 10) test_puts("0");
+    test_print_dec(date);
     test_puts("  Time: ");
-    if (hours < 10) uart_write_byte('0');
-    uart_print_dec(hours);
-    uart_write_byte(':');
-    if (minutes < 10) uart_write_byte('0');
-    uart_print_dec(minutes);
-    uart_write_byte(':');
-    if (seconds < 10) uart_write_byte('0');
-    uart_print_dec(seconds);
+    if (hours < 10) test_puts("0");
+    test_print_dec(hours);
+    test_puts(":");
+    if (minutes < 10) test_puts("0");
+    test_print_dec(minutes);
+    test_puts(":");
+    if (seconds < 10) test_puts("0");
+    test_print_dec(seconds);
     test_print_crlf();
 }
 
@@ -247,7 +247,7 @@ static int test_rtc_date_range(void)
     /* Check year range */
     if (year < 2025 || year > 2027) {
         test_puts("FAIL (year ");
-        uart_print_hex_word(year);
+        test_print_hex_word(year);
         test_puts(" out of range)");
         test_print_crlf();
         return TEST_FAIL;
@@ -256,7 +256,7 @@ static int test_rtc_date_range(void)
     /* Validate month range (1-12) */
     if (month < 1 || month > 12) {
         test_puts("FAIL (invalid month: ");
-        uart_print_hex_word(month);
+        test_print_hex_word(month);
         test_puts(")");
         test_print_crlf();
         return TEST_FAIL;
@@ -265,7 +265,7 @@ static int test_rtc_date_range(void)
     /* Validate date range (1-31) */
     if (date < 1 || date > 31) {
         test_puts("FAIL (invalid date: ");
-        uart_print_hex_word(date);
+        test_print_hex_word(date);
         test_puts(")");
         test_print_crlf();
         return TEST_FAIL;
@@ -295,7 +295,7 @@ static int test_rtc_time_range(void)
     /* Check hours range (7-23) */
     if (hours < 7 || hours > 23) {
         test_puts("FAIL (hours ");
-        uart_print_hex_word(hours);
+        test_print_hex_word(hours);
         test_puts(" out of range)");
         test_print_crlf();
         return TEST_FAIL;
@@ -304,7 +304,7 @@ static int test_rtc_time_range(void)
     /* Validate minutes range (0-59) */
     if (minutes > 59) {
         test_puts("FAIL (invalid minutes: ");
-        uart_print_hex_word(minutes);
+        test_print_hex_word(minutes);
         test_puts(")");
         test_print_crlf();
         return TEST_FAIL;
@@ -313,7 +313,7 @@ static int test_rtc_time_range(void)
     /* Validate seconds range (0-59) */
     if (seconds > 59) {
         test_puts("FAIL (invalid seconds: ");
-        uart_print_hex_word(seconds);
+        test_print_hex_word(seconds);
         test_puts(")");
         test_print_crlf();
         return TEST_FAIL;

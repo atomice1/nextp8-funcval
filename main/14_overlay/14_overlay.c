@@ -120,13 +120,13 @@ static int verify_pixel(uint16_t x, uint16_t y, uint16_t expected)
     uint16_t got = read_vga_pixel(x, y);
     if (got != expected) {
         test_puts("    Pixel mismatch at (");
-        uart_print_hex_word(x);
+        test_print_hex_word(x);
         test_puts(", ");
-        uart_print_hex_word(y);
+        test_print_hex_word(y);
         test_puts("): expected 0x");
-        uart_print_hex_word(expected);
+        test_print_hex_word(expected);
         test_puts(", got 0x");
-        uart_print_hex_word(got);
+        test_print_hex_word(got);
         test_print_crlf();
         return 1;
     }

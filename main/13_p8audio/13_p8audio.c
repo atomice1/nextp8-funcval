@@ -394,7 +394,7 @@ static int test_p8audio_version(void)
     int result = TEST_PASS;
     p8audio_init();
     test_puts("Version: ");
-    uart_print_hex_word(MMIO_REG16(_P8AUDIO_VERSION));
+    test_print_hex_word(MMIO_REG16(_P8AUDIO_VERSION));
     test_print_crlf();
     return result;
 }
@@ -562,7 +562,7 @@ static int test_sfx_offset_length(void)
         }
         if (last_note != 25) {
             test_puts("FAIL: offset+length expected last note 25, got ");
-            uart_print_hex_word((uint16_t)(unsigned)last_note);
+            test_print_hex_word((uint16_t)(unsigned)last_note);
             test_print_crlf();
             MMIO_REG16(_P8AUDIO_SFX_LEN) = 0x0000;
             result = TEST_FAIL;
@@ -604,7 +604,7 @@ static int test_sfx_offset_length_edges(void)
         }
         if (last_note != 31) {
             test_puts("FAIL: offset+length expected last note 31, got ");
-            uart_print_hex_word((uint16_t)(unsigned)last_note);
+            test_print_hex_word((uint16_t)(unsigned)last_note);
             test_print_crlf();
             MMIO_REG16(_P8AUDIO_SFX_LEN) = 0x0000;
             result = TEST_FAIL;

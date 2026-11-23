@@ -94,7 +94,7 @@ static int test_joystick_input(int joy_num, uint8_t expected_bits, const char *d
         test_puts("2. ");
         test_puts((joy_num == 0) ? "JOYSTICK0" : "JOYSTICK1");
         test_puts(": 0x");
-        uart_print_hex_word(current);
+        test_print_hex_word(current);
         test_puts("\n");
         return TEST_FAIL;
     }
@@ -105,7 +105,7 @@ static int test_joystick_input(int joy_num, uint8_t expected_bits, const char *d
         test_puts("3. ");
         test_puts((joy_num == 0) ? "JOYSTICK0_LATCHED" : "JOYSTICK1_LATCHED");
         test_puts(": 0x");
-        uart_print_hex_word(latched);
+        test_print_hex_word(latched);
         test_puts("\n");
         return TEST_FAIL;
     }
@@ -139,7 +139,7 @@ static int test_joystick_input(int joy_num, uint8_t expected_bits, const char *d
         test_puts("5. ");
         test_puts((joy_num == 0) ? "JOYSTICK0" : "JOYSTICK1");
         test_puts(": 0x");
-        uart_print_hex_word(current);
+        test_print_hex_word(current);
         test_puts("\n");
         return TEST_FAIL;
     }
@@ -150,7 +150,7 @@ static int test_joystick_input(int joy_num, uint8_t expected_bits, const char *d
         test_puts("6. ");
         test_puts((joy_num == 0) ? "JOYSTICK0_LATCHED" : "JOYSTICK1_LATCHED");
         test_puts(": 0x");
-        uart_print_hex_word(latched);
+        test_print_hex_word(latched);
         test_puts("\n");
         return TEST_FAIL;
     }
@@ -164,7 +164,7 @@ static int test_joystick_input(int joy_num, uint8_t expected_bits, const char *d
         test_puts("7. ");
         test_puts((joy_num == 0) ? "JOYSTICK0_LATCHED" : "JOYSTICK1_LATCHED");
         test_puts(": 0x");
-        uart_print_hex_word(latched);
+        test_print_hex_word(latched);
         test_puts("\n");
         return TEST_FAIL;
     }

@@ -385,7 +385,7 @@ static int test_builtin_key_input(uint32_t reg, uint8_t col_mask, uint16_t matri
     /* Step 2: Check current matrix has bit set */
     if (!is_matrix_bit_set(matrix, matrix_bit)) {
         test_puts("2. Matrix bit 0x");
-        uart_print_hex_word(matrix_bit);
+        test_print_hex_word(matrix_bit);
         test_puts(" not set\n");
         return TEST_FAIL;
     }
@@ -393,7 +393,7 @@ static int test_builtin_key_input(uint32_t reg, uint8_t col_mask, uint16_t matri
     /* Step 3: Check latched matrix has bit set */
     if (!is_matrix_bit_set(matrix_latched, matrix_bit)) {
         test_puts("3. Latched bit 0x");
-        uart_print_hex_word(matrix_bit);
+        test_print_hex_word(matrix_bit);
         test_puts(" not set\n");
         return TEST_FAIL;
     }
@@ -418,7 +418,7 @@ static int test_builtin_key_input(uint32_t reg, uint8_t col_mask, uint16_t matri
     /* Step 5: Check current matrix has bit cleared */
     if (is_matrix_bit_set(matrix, matrix_bit)) {
         test_puts("5. Matrix bit 0x");
-        uart_print_hex_word(matrix_bit);
+        test_print_hex_word(matrix_bit);
         test_puts(" not cleared\n");
         return TEST_FAIL;
     }
@@ -426,7 +426,7 @@ static int test_builtin_key_input(uint32_t reg, uint8_t col_mask, uint16_t matri
     /* Step 6: Check latched matrix STILL has the bit set */
     if (!is_matrix_bit_set(matrix_latched, matrix_bit)) {
         test_puts("6. Latched bit 0x");
-        uart_print_hex_word(matrix_bit);
+        test_print_hex_word(matrix_bit);
         test_puts(" cleared prematurely\n");
         return TEST_FAIL;
     }
@@ -437,7 +437,7 @@ static int test_builtin_key_input(uint32_t reg, uint8_t col_mask, uint16_t matri
     /* Step 8: Verify latched state cleared */
     if (is_matrix_bit_set(matrix_latched, matrix_bit)) {
         test_puts("8. Latched bit 0x");
-        uart_print_hex_word(matrix_bit);
+        test_print_hex_word(matrix_bit);
         test_puts(" not cleared\n");
         return TEST_FAIL;
     }
@@ -836,9 +836,9 @@ static int test_builtin_multi_key_latching(void)
     if (!is_matrix_bit_set(matrix_latched, MATRIX_BIT_A) ||
         !is_matrix_bit_set(matrix_latched, MATRIX_BIT_S)) {
         test_puts("Both keys not latched: A=");
-        uart_print_hex_word(is_matrix_bit_set(matrix_latched, MATRIX_BIT_A));
+        test_print_hex_word(is_matrix_bit_set(matrix_latched, MATRIX_BIT_A));
         test_puts(" S=");
-        uart_print_hex_word(is_matrix_bit_set(matrix_latched, MATRIX_BIT_S));
+        test_print_hex_word(is_matrix_bit_set(matrix_latched, MATRIX_BIT_S));
         test_puts("\n");
         return TEST_FAIL;
     }

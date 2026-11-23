@@ -278,9 +278,9 @@ static int test_address_advance(void)
     unsigned actual_samples = (end_addr - start_addr) & 0xFFFF;
 
     test_puts("Expected ~");
-    uart_print_hex_word(expected_samples);
+    test_print_hex_word(expected_samples);
     test_puts(", actual ");
-    uart_print_hex_word(actual_samples);
+    test_print_hex_word(actual_samples);
     test_print_crlf();
 
     /* Check if within 20% tolerance (allows for clock variations) */
@@ -346,9 +346,9 @@ static int test_address_advance(void)
         if (curr_addr < prev_addr) {
             wrap_detected = 1;
             test_puts("wrapped from ");
-            uart_print_hex_word(prev_addr);
+            test_print_hex_word(prev_addr);
             test_puts(" to ");
-            uart_print_hex_word(curr_addr);
+            test_print_hex_word(curr_addr);
             test_print_crlf();
             break;
         }
