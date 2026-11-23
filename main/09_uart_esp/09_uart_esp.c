@@ -73,6 +73,26 @@ static int esp_read_byte(unsigned char *byte, unsigned timeout_us)
     }
 }
 
+/* Read a single byte with timeout, without reporting a timeout */
+static int esp_read_byte_quiet(unsigned char *byte, unsigned timeout_us)
+{
+    uint64_t start_time = MMIO_REG64(_UTIMER_1MHZ);
+
+    while (MMIO_REG64(_UTIMER_1MHZ) - start_time < timeout_us) {
+        if (MMIO_REG8(_ESP_CTRL) & ESP_CTRL_DATA_READY) {
+            *byte = MMIO_REG8(_ESP_DATA);
+
+            /* Pulse read strobe (bit 1) */
+            MMIO_REG8(_ESP_CTRL) = ESP_CTRL_READ_STROBE;
+            MMIO_REG8(_ESP_CTRL) = ESP_CTRL_READ_STROBE;
+            MMIO_REG8(_ESP_CTRL) = ESP_CTRL_READ_STROBE;
+            MMIO_REG8(_ESP_CTRL) = 0;
+            return 0;
+        }
+    }
+    return -1;
+}
+
 /* Write a string to ESP8266 */
 static int esp_write_string(const char *str)
 {
@@ -121,10 +141,27 @@ static int esp_read_line(char *buffer, size_t buf_size, unsigned timeout_us)
     return -1;
 }
 
+/* Discard anything already in the receive FIFO, e.g. the ESP8266 boot log
+ * (sent at 74880 baud, so it arrives as garbage) or unsolicited messages,
+ * which would otherwise be read as the command's response. Waits until the
+ * line has been quiet for 20 ms. */
+static void esp_flush_rx(void)
+{
+    unsigned char ch;
+    unsigned count = 0;
+
+    while (esp_read_byte_quiet(&ch, 20000) == 0) {
+        if (++count >= 4096)
+            break;
+    }
+}
+
 /* Send AT command and wait for expected response */
 static int esp_send_at_command(const char *cmd, const char *expected_response, unsigned timeout_us)
 {
     char response[AT_RESPONSE_BUF_SIZE];
+
+    esp_flush_rx();
 
     /* Send command */
     if (esp_write_string(cmd) < 0) {
@@ -193,6 +230,7 @@ static int test_read_response(void)
     char buffer[AT_RESPONSE_BUF_SIZE];
 
     /* Send AT command */
+    esp_flush_rx();
     if (esp_write_string("AT") < 0) {
         test_puts("FAIL (write)");
         test_print_crlf();
