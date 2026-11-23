@@ -123,9 +123,11 @@ static int read_rtc_validated(unsigned *date, unsigned *month, unsigned *year,
 
     /* Capture hours */
     data = MMIO_REG8(_I2C_DATA);
-    if (data & (1 << 6))
-        *hours = ((data & 0x0F) + 10 * ((data >> 4) & 0x01)) + ((data & (1 << 5)) ? 12 : 0);
-    else
+    if (data & (1 << 6)) {
+        /* 12-hour mode: hours 1-12, bit 5 = PM. 12 AM is 00, 12 PM is 12 */
+        unsigned h12 = (data & 0x0F) + 10 * ((data >> 4) & 0x01);
+        *hours = (h12 % 12) + ((data & (1 << 5)) ? 12 : 0);
+    } else
         *hours = (data & 0x0F) + 10 * ((data >> 4) & 0x03);
 
     /* Wait for busy to rise (wday byte ready) */
