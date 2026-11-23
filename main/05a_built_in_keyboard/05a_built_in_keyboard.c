@@ -246,7 +246,7 @@
 /* USB HID scancodes for verification (per USB spec 1.11) */
 #define MATRIX_BIT_CAP_LK       0x39  /* Caps Lock */
 #define MATRIX_BIT_CAP_SH       0xe1  /* Left Shift */
-#define MATRIX_BIT_EXTEND       0xe4  /* Right Control (extend key) */
+#define MATRIX_BIT_EXTEND       0xe0  /* Left Control (extend key) */
 
 #define MATRIX_BIT_Q            0x14
 #define MATRIX_BIT_W            0x1A
@@ -307,7 +307,7 @@
 #define MATRIX_BIT_INV_VID      0x4E
 #define MATRIX_BIT_TRUE_VID     0x4B
 #define MATRIX_BIT_BREAK        0x29
-#define MATRIX_BIT_EDIT         0x39 /* Caps Lock */
+#define MATRIX_BIT_EDIT         0x2B /* Tab */
 #define MATRIX_BIT_SYM_SH       0xE2 /* Left Alt */
 
 /* Helper: Check if a bit is set in the 256-bit keyboard matrix */
