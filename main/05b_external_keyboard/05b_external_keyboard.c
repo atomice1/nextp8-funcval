@@ -354,7 +354,7 @@ static int is_matrix_bit_set(volatile uint8_t *matrix_base, uint16_t bit_index)
 
 /* Helper: Test a key with all verification steps */
 /* Sends PS/2 scancode, but checks for USB HID scancode in matrix */
-static int key_input(uint16_t ps2_scancode, uint16_t usb_scancode, const char *key_name)
+static int key_input_check(uint16_t ps2_scancode, uint16_t usb_scancode, const char *key_name)
 {
     volatile uint8_t *matrix = (volatile uint8_t *)_KEYBOARD_MATRIX;
     volatile uint8_t *matrix_latched = (volatile uint8_t *)_KEYBOARD_MATRIX_LATCHED;
@@ -467,6 +467,14 @@ static int key_input(uint16_t ps2_scancode, uint16_t usb_scancode, const char *k
     }
 
     return TEST_PASS;
+}
+
+/* Test one key and record its result for the pass/fail key summary */
+static int key_input(uint16_t ps2_scancode, uint16_t usb_scancode, const char *key_name)
+{
+    int result = key_input_check(ps2_scancode, usb_scancode, key_name);
+    key_results_record(key_name, result);
+    return result;
 }
 
 /* Test functions for modifier keys */
@@ -1212,6 +1220,7 @@ static int test_multi_key_latching(void)
 /* Test suite setup */
 static void suite_setup(void)
 {
+    key_results_reset();
     if (platform_is_simulation)
         MMIO_REG16(FUNCVAL_MODEL_DEBUG_KB) = 1;
 }
@@ -1219,6 +1228,8 @@ static void suite_setup(void)
 /* Test suite cleanup */
 static void suite_cleanup(void)
 {
+    test_puts("\nKey summary\n");
+    key_results_print();
     if (platform_is_simulation)
         MMIO_REG16(FUNCVAL_MODEL_DEBUG_KB) = 0;
 }

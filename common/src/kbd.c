@@ -360,3 +360,61 @@ int ask_pass_fail(const char *question)
         }
     }
 }
+
+/* Keyboard test result summary
+ *
+ * The keyboard test suites record the result of each key they test, and
+ * print the keys that passed and failed periodically and at the end. Key
+ * names must be string literals (they are stored by pointer).
+ */
+#define KEY_RESULTS_MAX 160
+#define KEY_RESULTS_PRINT_EVERY 10
+
+static const char *key_results_name[KEY_RESULTS_MAX];
+static int key_results_result[KEY_RESULTS_MAX];
+static unsigned key_results_count;
+
+void key_results_reset(void)
+{
+    key_results_count = 0;
+}
+
+static void key_results_print_list(const char *label, int want_pass, int want_skip)
+{
+    test_puts(label);
+    for (unsigned i = 0; i < key_results_count; i++) {
+        int r = key_results_result[i];
+        int is_pass = (r == TEST_PASS || r == TEST_XPASS);
+        int is_skip = (r == TEST_SKIP);
+        if (is_skip ? want_skip : (!want_skip && is_pass == want_pass)) {
+            test_puts(" ");
+            test_puts(key_results_name[i]);
+            test_puts(" ");
+        }
+    }
+    test_puts("\n");
+}
+
+void key_results_print(void)
+{
+    bool any_skipped = false;
+    for (unsigned i = 0; i < key_results_count; i++)
+        if (key_results_result[i] == TEST_SKIP)
+            any_skipped = true;
+
+    key_results_print_list("PASSED:", 1, 0);
+    key_results_print_list("FAILED:", 0, 0);
+    if (any_skipped)
+        key_results_print_list("SKIPPED:", 0, 1);
+}
+
+void key_results_record(const char *key_name, int result)
+{
+    if (key_results_count < KEY_RESULTS_MAX) {
+        key_results_name[key_results_count] = key_name;
+        key_results_result[key_results_count] = result;
+        key_results_count++;
+    }
+    if (key_results_count % KEY_RESULTS_PRINT_EVERY == 0)
+        key_results_print();
+}

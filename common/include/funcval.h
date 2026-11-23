@@ -166,6 +166,13 @@ char read_keyboard_char(void);
  * waits for Z (returns TEST_PASS) or X (returns TEST_FAIL). */
 int ask_pass_fail(const char *question);
 
+/* Keyboard test result summary: record the result of each key tested
+ * (key_name must be a string literal); every 10 keys, and when
+ * key_results_print() is called, the keys that passed and failed are listed. */
+void key_results_reset(void);
+void key_results_record(const char *key_name, int result);
+void key_results_print(void);
+
 /* Watchdog functions */
 extern uint32_t watchdog_timeout_us;
 extern uint32_t watchdog_start_time_hi;

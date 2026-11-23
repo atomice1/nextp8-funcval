@@ -359,7 +359,7 @@ static void set_keyboard_matrix_key(uint32_t reg, uint8_t col_mask, int press, c
 }
 
 /* Helper: Test a key via built-in keyboard matrix interface */
-static int test_builtin_key_input(uint32_t reg, uint8_t col_mask, uint16_t matrix_bit, const char *key_name)
+static int test_builtin_key_input_check(uint32_t reg, uint8_t col_mask, uint16_t matrix_bit, const char *key_name)
 {
     volatile uint8_t *matrix = (volatile uint8_t *)_KEYBOARD_MATRIX;
     volatile uint8_t *matrix_latched = (volatile uint8_t *)_KEYBOARD_MATRIX_LATCHED;
@@ -443,6 +443,14 @@ static int test_builtin_key_input(uint32_t reg, uint8_t col_mask, uint16_t matri
     }
 
     return TEST_PASS;
+}
+
+/* Test one key and record its result for the pass/fail key summary */
+static int test_builtin_key_input(uint32_t reg, uint8_t col_mask, uint16_t matrix_bit, const char *key_name)
+{
+    int result = test_builtin_key_input_check(reg, col_mask, matrix_bit, key_name);
+    key_results_record(key_name, result);
+    return result;
 }
 
 /* Test: CAPS SHIFT (built-in keyboard) */
@@ -873,6 +881,7 @@ static int test_builtin_multi_key_latching(void)
 /* Test suite setup */
 static void suite_setup(void)
 {
+    key_results_reset();
     if (platform_is_simulation)
         MMIO_REG16(FUNCVAL_MODEL_DEBUG_KB) = 1;
 }
@@ -880,6 +889,8 @@ static void suite_setup(void)
 /* Test suite cleanup */
 static void suite_cleanup(void)
 {
+    test_puts("\nKey summary\n");
+    key_results_print();
     if (platform_is_simulation)
         MMIO_REG16(FUNCVAL_MODEL_DEBUG_KB) = 0;
 }
