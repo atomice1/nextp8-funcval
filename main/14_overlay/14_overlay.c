@@ -177,10 +177,8 @@ static int test_overlay_horizontal_bars(void)
         }
     }
     if (platform_is_interactive) {
-        test_puts("  Check display shows 4 horizontal color bars");
-        test_print_crlf();
-        screen_flip();
-        wait_for_any_key();
+        if (ask_pass_fail("  Does the display show 4 horizontal bars:\n  red, green, blue, white (top to bottom)?") != TEST_PASS)
+            return TEST_FAIL;
     }
 
     test_puts("  PASS");
@@ -223,10 +221,8 @@ static int test_overlay_key_transparency(void)
         }
     }
     if (platform_is_interactive) {
-        test_puts("  Check key-color bar is transparent over vertical bars");
-        test_print_crlf();
-        screen_flip();
-        wait_for_any_key();
+        if (ask_pass_fail("  Is the green overlay bar transparent, showing\n  the vertical red/green/blue/white bars beneath?") != TEST_PASS)
+            return TEST_FAIL;
     }
 
     test_puts("  PASS");
@@ -268,10 +264,8 @@ static int test_overlay_palette_independence(void)
         }
     }
     if (platform_is_interactive) {
-        test_puts("  Check overlay bars unchanged after palette change");
-        test_print_crlf();
-        screen_flip();
-        wait_for_any_key();
+        if (ask_pass_fail("  Are the overlay bars still red, green, blue,\n  white (top to bottom) after the palette change?") != TEST_PASS)
+            return TEST_FAIL;
     }
 
     test_puts("  PASS");
