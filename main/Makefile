@@ -16,7 +16,8 @@ TEST_DIRS = 01_version_info \
             10_digital_audio \
             12_palette \
             13_p8audio \
-            14_overlay
+            14_overlay \
+            15_hid_inputs
 
 all: lib
 	@echo "Building all main functionality tests..."

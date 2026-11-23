@@ -27,11 +27,11 @@ MENU_OBJ = $(TARGET).o
 CRT0_OBJ = crt0.o
 CRT1_OBJ = crt1.o
 
-# Find all test.o files from numbered test suite directories (01-14 only, exclude 00)
+# Find all test.o files from numbered test suite directories (01-15 only, exclude 00)
 # Note: test object files are now named after their directory (e.g., 01_version_info.o)
-# Explicitly list in numerical order: 01, 03, 04, 05a, 05b, 06, 07, 08, 09, 10, 12, 13, 14
+# Explicitly list in numerical order: 01, 03, 04, 05a, 05b, 06, 07, 08, 09, 10, 12, 13, 14, 15
 # (02, 11 are intentionally omitted - they don't exist)
-TEST_SUITE_DIRS = ../01_version_info ../03_joystick ../04_mouse ../05a_built_in_keyboard ../05b_external_keyboard ../06_sdspi ../07_i2c ../08_advanced_screen_output ../09_uart_esp ../10_digital_audio ../12_palette ../13_p8audio ../14_overlay
+TEST_SUITE_DIRS = ../01_version_info ../03_joystick ../04_mouse ../05a_built_in_keyboard ../05b_external_keyboard ../06_sdspi ../07_i2c ../08_advanced_screen_output ../09_uart_esp ../10_digital_audio ../12_palette ../13_p8audio ../14_overlay ../15_hid_inputs
 TEST_OBJS = $(foreach dir, $(TEST_SUITE_DIRS), $(dir)/$(notdir $(dir)).o)
 # Add extra objects for sdspi (sdblockdevice and spi)
 SDSPI_EXTRA_OBJS = ../06_sdspi/sdblockdevice.o ../06_sdspi/spi.o
