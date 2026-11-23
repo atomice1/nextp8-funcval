@@ -286,14 +286,17 @@ static int test_multi_button_joy0(void)
         return TEST_FAIL;
     }
 
-    /* Step 4: Clear input */
+    /* Step 4: Clear input, then wait for the release (on hardware, for the
+     * user to let go of the buttons) */
     clear_joystick_input(0);
     test_puts("\n");
 
-    if (!platform_is_interactive) {
+    {
         uint32_t start_time = timer_get_us();
         test_puts("    Waiting");
         while (timer_get_us() - start_time < 5000000) {
+            if (platform_is_interactive && read_keyboard_scancode() == SCANCODE_X)
+                return TEST_SKIP;
             uint8_t current_check = *joy_current;
             if (current_check == 0) {
                 break;
