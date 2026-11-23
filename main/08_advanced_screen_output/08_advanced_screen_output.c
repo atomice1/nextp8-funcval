@@ -145,36 +145,39 @@ static int test_high_colour_mode_10(void)
     test_puts("  Testing high-colour mode 0x10 (per-line palettes)... ");
     test_print_crlf();
 
-    /* Configure a simple secondary palette in secondary-palette-back and mark
-     * alternating 8-line bands in high-colour bitfield back. Use physical
-     * addresses from memory_map: 0xc08030 (secondary palette back) and
-     * 0xc08040 (high-colour bitfield back). */
-    volatile uint16_t *hc_lut = (volatile uint16_t *)0xc08030;
-    volatile uint8_t *hc_mask = (volatile uint8_t *)0xc08040;
+    volatile uint16_t *hc_lut = (volatile uint16_t *)_SECONDARY_PALETTE_BASE;
+    volatile uint8_t *hc_mask = (volatile uint8_t *)_HIGH_COLOUR_BITFIELD_BASE;
 
-    /* Fill secondary LUT with distinct indices (0..15) */
-    for (int i = 0; i < 8; i++) {
-        uint8_t lo = i * 2;
-        uint8_t hi = i * 2 + 1;
-        uint8_t b0 = (lo & 0x0f) | ((lo & 0x10) << 3);
-        uint8_t b1 = (hi & 0x0f) | ((hi & 0x10) << 3);
-        hc_lut[i] = ((uint16_t)b0 << 8) | b1;
-    }
-
-    /* Mark alternate 8-line sections: set bits for every other section */
+    /* Draw vertical stripes of base palette indices 0..15 (8 pixels each), so
+     * every 8-line band shows all 16 colours */
+    screen_clear();
     for (int i = 0; i < 16; i++) {
-        hc_mask[i] = (i & 1) ? 0xFF : 0x00;
+        screen_fill_rect(i * 8, 0, 8, 128, i);
     }
 
-    /* Enable high-colour mode 0x10 */
-    MMIO_REG8(0x8000a3) = 0x10;
+    /* Enable high-colour mode 0x10 (takes effect at the next flip) */
+    MMIO_REG8(_HIGH_COLOUR_MODE) = 0x10;
 
-    /* Draw stripes using base palette indices 0..15 (one stripe per 8 lines) */
-    for (int i = 0; i < 16; i++) {
-        screen_fill_rect(0, i * 8, 128, 8, i);
+    /* The secondary palette and bitfield can only be written in the back
+     * buffer, so program them, flip, and program the new back buffer too:
+     * the effect then stays on screen whichever buffer is displayed. */
+    for (int pass = 0; pass < 2; pass++) {
+        /* Secondary palette: map colour n to the alternative system colour
+         * 16 + n, so secondary-palette lines look visibly different */
+        for (int i = 0; i < 8; i++) {
+            uint8_t b0 = 0x80 | (uint8_t)(i * 2);      /* bit 7: system colours 16-31 */
+            uint8_t b1 = 0x80 | (uint8_t)(i * 2 + 1);
+            hc_lut[i] = ((uint16_t)b0 << 8) | b1;
+        }
+
+        /* Mark alternate 8-line sections: set bits for every other section */
+        for (int i = 0; i < 16; i++) {
+            hc_mask[i] = (i & 1) ? 0xFF : 0x00;
+        }
+
+        screen_flip();
     }
 
-    screen_flip();
     /* wait for the flip vsync and next frame for VGA capture */
     wait_vsync();
     wait_vsync();
@@ -189,7 +192,7 @@ static int test_high_colour_mode_10(void)
             int y = sec * 8 + 4;
             int x = 64;
             uint16_t pix = vga_fb[y * 128 + x];
-            if ((hc_mask[sec] & 0x01) == 0) {
+            if ((sec & 1) == 0) {
                 /* primary palette used: pixel should be non-zero */
                 if (pix == 0) errors++;
             } else {
@@ -205,8 +208,8 @@ static int test_high_colour_mode_10(void)
             return TEST_FAIL;
         }
     } else if (platform_is_interactive) {
-        if (ask_pass_fail("  Do the 8-line colour bands alternate between\n"
-                          "  the normal and the secondary palette?") != TEST_PASS)
+        if (ask_pass_fail("  Do alternate 8-line bands show the normal and\n"
+                          "  the alternative (secondary) colours?") != TEST_PASS)
             return TEST_FAIL;
     }
 
