@@ -45,6 +45,7 @@ static int test_mouse_movement_axis(int16_t x_delta, int16_t y_delta, int16_t z_
         test_puts("Mouse: ");
         test_puts(description);
         test_puts(" ('X' to skip)\n");
+        screen_flip();
 
         /* Hardware: poll with timeout ~10 seconds */
         uint32_t start_time = timer_get_us();
