@@ -320,17 +320,41 @@ static int test_multi_button_latching(void)
     volatile uint8_t *mouse_buttons_latched_write = (volatile uint8_t *)_MOUSE_BUTTONS_LATCHED;
     *mouse_buttons_latched_write = 0xFF;
 
-    /* Press left button */
-    tb_mouse_send(MOUSE_BTN_LEFT, 0, 0, 0);
-    usleep(100);
-    tb_mouse_send(0, 0, 0, 0);
-    usleep(100);
+    if (platform_is_interactive) {
+        /* Hardware: ask the user to click both buttons */
+        test_puts("Mouse: click left, then right button ('X' to skip)\n");
+        screen_flip();
 
-    /* Press right button */
-    tb_mouse_send(MOUSE_BTN_RIGHT, 0, 0, 0);
-    usleep(100);
-    tb_mouse_send(0, 0, 0, 0);
-    usleep(100);
+        uint32_t start_time = timer_get_us();
+        int detected = 0;
+        while (timer_get_us() - start_time < 10000000) {
+            char c = read_keyboard_scancode();
+            if (c == SCANCODE_X)
+                return TEST_SKIP;
+            uint8_t both = MOUSE_BTN_LEFT | MOUSE_BTN_RIGHT;
+            if ((*mouse_buttons_latched & both) == both && *(volatile uint8_t *)_MOUSE_BUTTONS == 0) {
+                detected = 1;
+                break;
+            }
+            usleep(10000);
+            test_puts(".");
+        }
+        if (!detected)
+            return TEST_TIMEOUT;
+        test_puts("\n");
+    } else {
+        /* Press left button */
+        tb_mouse_send(MOUSE_BTN_LEFT, 0, 0, 0);
+        usleep(100);
+        tb_mouse_send(0, 0, 0, 0);
+        usleep(100);
+
+        /* Press right button */
+        tb_mouse_send(MOUSE_BTN_RIGHT, 0, 0, 0);
+        usleep(100);
+        tb_mouse_send(0, 0, 0, 0);
+        usleep(100);
+    }
 
     /* Verify both are latched */
     uint8_t latched = *mouse_buttons_latched;
