@@ -149,6 +149,10 @@ void screen_print_hex_long(uint32_t value);
 void screen_print_hex_word(uint16_t value);
 void screen_print_hex_byte(uint8_t value);
 void screen_print_dec(uint32_t value);
+/* Restore the default display state (transform, high-colour mode, palettes,
+ * overlay) and clear the screen. Tests that change display state call this
+ * when they finish. */
+void screen_reset_state(void);
 
 /* Keyboard input functions */
 /* USB HID scancodes (as used by _KEYBOARD_MATRIX) of the keys used to

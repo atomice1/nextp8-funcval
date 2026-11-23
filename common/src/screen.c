@@ -350,3 +350,45 @@ void screen_print_hex_long(uint32_t value)
         screen_print_hex_nibble(value >> (i * 4));
     }
 }
+
+/* screen_reset_state - Restore the default display state
+ *
+ * Tests that change display state call this when they finish, so that later
+ * tests start from the defaults:
+ * - screen transform and high-colour mode off
+ * - identity primary palettes (front and back)
+ * - identity secondary palettes and clear high-colour bitfields in both
+ *   buffers (only the back copy is writable, so it is written, flipped and
+ *   written again)
+ * - overlay disabled and both overlay buffers cleared
+ * - screen cleared
+ * The transform and high-colour mode registers take effect at a flip, which
+ * the flips below provide.
+ */
+void screen_reset_state(void)
+{
+    volatile uint16_t *palette = (volatile uint16_t *)_PALETTE_BASE;
+    volatile uint16_t *sec_palette = (volatile uint16_t *)_SECONDARY_PALETTE_BASE;
+    volatile uint16_t *bitfield = (volatile uint16_t *)_HIGH_COLOUR_BITFIELD_BASE;
+
+    MMIO_REG8(_SCREEN_TRANSFORM) = 0;
+    MMIO_REG8(_HIGH_COLOUR_MODE) = 0;
+    MMIO_REG8(_OVERLAY_CONTROL) = 0;
+
+    /* Primary palette: back copy at +0, front copy at +0x10 */
+    for (int i = 0; i < 8; i++) {
+        uint16_t entries = ((uint16_t)(i * 2) << 8) | (uint16_t)(i * 2 + 1);
+        palette[i] = entries;
+        palette[8 + i] = entries;
+    }
+
+    for (int pass = 0; pass < 2; pass++) {
+        for (int i = 0; i < 8; i++) {
+            sec_palette[i] = ((uint16_t)(i * 2) << 8) | (uint16_t)(i * 2 + 1);
+            bitfield[i] = 0;
+        }
+        memset((void *)_OVERLAY_BACK_BUFFER_BASE, 0, 0x2000);
+        screen_clear();
+        screen_flip();
+    }
+}

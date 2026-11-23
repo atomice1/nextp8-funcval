@@ -206,14 +206,9 @@ static int test_high_colour_mode_10(void)
         }
     } else if (platform_is_interactive) {
         if (ask_pass_fail("  Do the 8-line colour bands alternate between\n"
-                          "  the normal and the secondary palette?") != TEST_PASS) {
-            MMIO_REG8(0x8000a3) = 0x00;
+                          "  the normal and the secondary palette?") != TEST_PASS)
             return TEST_FAIL;
-        }
     }
-
-    /* Disable high-colour mode */
-    MMIO_REG8(0x8000a3) = 0x00;
 
     test_puts("  PASS");
     test_print_crlf();
@@ -230,17 +225,20 @@ static void suite_setup(void)
 /* Test suite cleanup */
 static void suite_cleanup(void)
 {
+    screen_reset_state();
     if (platform_is_simulation)
         MMIO_REG16(FUNCVAL_MODEL_DEBUG_VGA) = 0;
 }
 
 /* Test suite */
+/* Every test case restores the default display state (transform, high-colour
+ * mode, palettes) when it finishes, whether it passed or not. */
 TEST_SUITE_SETUP_CLEANUP(08_advanced_screen_output, suite_setup, suite_cleanup,
-           transform_0,
-           transform_129,
-           transform_130,
-           transform_131,
-           transform_133,
-           transform_134,
-           transform_135,
-           high_colour_mode_10);
+           TEST_CASE_SETUP_CLEANUP(transform_0, NULL, screen_reset_state),
+           TEST_CASE_SETUP_CLEANUP(transform_129, NULL, screen_reset_state),
+           TEST_CASE_SETUP_CLEANUP(transform_130, NULL, screen_reset_state),
+           TEST_CASE_SETUP_CLEANUP(transform_131, NULL, screen_reset_state),
+           TEST_CASE_SETUP_CLEANUP(transform_133, NULL, screen_reset_state),
+           TEST_CASE_SETUP_CLEANUP(transform_134, NULL, screen_reset_state),
+           TEST_CASE_SETUP_CLEANUP(transform_135, NULL, screen_reset_state),
+           TEST_CASE_SETUP_CLEANUP(high_colour_mode_10, NULL, screen_reset_state));
