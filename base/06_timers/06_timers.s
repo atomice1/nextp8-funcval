@@ -5,7 +5,7 @@
  * Test 6.1: Timer Basic Functionality
  * Test 6.2: Timer Increment Verification
  * Test 6.3: Loop Timing Proportionality
- * Test 6.4: Buffer Flip Timing (should be ~33ms for 2 frames @ 60Hz)
+ * Test 6.4: Buffer Flip Timing (should be one frame, ~16.67ms @ 60Hz)
  */
 
 #include "m68k_defs.h"
@@ -177,7 +177,7 @@ fail_6_3:
      * Flip buffer, record timer
      * Flip back and wait for completion
      * Record new timer
-     * Difference should be ~33ms (2 frames @ 60Hz)
+     * Difference should be one frame (~16666 us @ 60Hz)
      */
 test_6_4:
     SET_POST(#0x07)
@@ -223,9 +223,10 @@ flip_wait_2:
     move.l #_DEBUG_REG_HI, a2
     move.l d4, (a2)
 
-    /* Check the elapsed time is approximately 16667 */
+    /* Check the elapsed time is approximately one frame: XGA timing is
+     * 1344 x 806 pixels at 65 MHz = 16665.6 us per frame */
     clrl      d1
-    movel #16667, d2
+    movel #16666, d2
     subl d2,  d4
     subxl d1, d3
 
@@ -242,9 +243,10 @@ positive_6_4:
     move.l #_DEBUG_REG_HI, a2
     move.l d4, (a2)
 
-    /* Check difference is < 2 */
+    /* Check difference is <= 20 us: allows for the timer's 1 us resolution
+     * and the polling latency at each end of the measurement */
     clrl      d1
-    moveq #1, d2
+    moveq #20, d2
     subl d2,  d4
     subxl d1, d3
     bgt.s     fail_6_4
