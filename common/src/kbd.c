@@ -4,6 +4,7 @@
 #include <stdint.h>
 #include "mmio.h"
 #include "nextp8.h"
+#include "funcval.h"
 
 /* Clear latched key state for all keys */
 void clear_latched_keys(void)
@@ -331,4 +332,31 @@ char read_keyboard_char(void)
 {
     uint8_t scancode = read_keyboard_scancode();
     return keytable[scancode];
+}
+
+/* ask_pass_fail - Ask the user to judge an interactive check.
+ * Prints the question followed by the key choices to the UART and screen,
+ * shows the screen, then waits for Z (pass) or X (fail).
+ * Returns TEST_PASS for Z and TEST_FAIL for X.
+ */
+int ask_pass_fail(const char *question)
+{
+    test_puts(question);
+    test_puts("\n  Press Z if correct, X if not\n");
+    screen_flip();
+
+    clear_latched_keys();
+    for (;;) {
+        volatile uint8_t *latched = (volatile uint8_t *)_KEYBOARD_MATRIX_LATCHED;
+        if (is_down(latched, SCANCODE_Z)) {
+            clear_latched_keys();
+            test_puts("  Z: pass\n");
+            return TEST_PASS;
+        }
+        if (is_down(latched, SCANCODE_X)) {
+            clear_latched_keys();
+            test_puts("  X: fail\n");
+            return TEST_FAIL;
+        }
+    }
 }

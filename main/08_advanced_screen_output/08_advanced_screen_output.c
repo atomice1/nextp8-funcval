@@ -55,6 +55,21 @@ static uint32_t map_coord_for_transform(uint8_t mode, uint16_t x, uint16_t y)
     return ((uint32_t)rx << 16) | (uint32_t)ry;
 }
 
+/* Description of how a transform mode changes the display */
+static const char *transform_description(uint8_t mode)
+{
+    switch (mode) {
+    case 0:   return "shown normally (not transformed)";
+    case 129: return "flipped horizontally";
+    case 130: return "flipped vertically";
+    case 131: return "flipped horizontally and vertically";
+    case 133: return "rotated 90 degrees clockwise";
+    case 134: return "rotated 180 degrees";
+    case 135: return "rotated 90 degrees anticlockwise";
+    default:  return "transformed";
+    }
+}
+
 /* Helper: run a single transform test case (mode) */
 static int run_transform_case(uint8_t mode)
 {
@@ -102,11 +117,12 @@ static int run_transform_case(uint8_t mode)
             return TEST_FAIL;
         }
     } else if (platform_is_interactive) {
-        test_puts("  Inspect display for transform mode: ");
-        test_print_hex_byte(mode);
-        test_print_crlf();
-        screen_flip();
-        wait_for_any_key();
+        test_puts("  Corner pixels drawn: red top-left, orange top-right,\n");
+        test_puts("  yellow bottom-left, green bottom-right.\n");
+        test_puts("  Is the display ");
+        test_puts(transform_description(mode));
+        if (ask_pass_fail("?") != TEST_PASS)
+            return TEST_FAIL;
     }
 
     test_puts("  PASS");
@@ -189,10 +205,11 @@ static int test_high_colour_mode_10(void)
             return TEST_FAIL;
         }
     } else if (platform_is_interactive) {
-        test_puts("  Check alternated palette bands on display");
-        test_print_crlf();
-        screen_flip();
-        wait_for_any_key();
+        if (ask_pass_fail("  Do the 8-line colour bands alternate between\n"
+                          "  the normal and the secondary palette?") != TEST_PASS) {
+            MMIO_REG8(0x8000a3) = 0x00;
+            return TEST_FAIL;
+        }
     }
 
     /* Disable high-colour mode */

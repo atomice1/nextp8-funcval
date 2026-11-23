@@ -158,6 +158,9 @@ void screen_print_dec(uint32_t value);
 void wait_for_any_key(void);
 uint8_t read_keyboard_scancode(void);
 char read_keyboard_char(void);
+/* Ask the user whether an interactive check passed: prints the question and
+ * waits for Z (returns TEST_PASS) or X (returns TEST_FAIL). */
+int ask_pass_fail(const char *question);
 
 /* Watchdog functions */
 extern uint32_t watchdog_timeout_us;
