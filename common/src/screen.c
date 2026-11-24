@@ -15,9 +15,16 @@
 /* Off-screen buffer for drawing (128x128 pixels = 8192 bytes) */
 static uint8_t screen_offscreen_buffer[8192] __attribute__((section(".screen_buffer")));
 
+/* Buffer the drawing functions draw into: the off-screen buffer unless
+ * screen_set_draw_buffer() has selected another one */
+static uint8_t *screen_draw_buffer = screen_offscreen_buffer;
+
 /* Screen cursor position for text output */
 uint16_t screen_cursor_x = 0;
 uint16_t screen_cursor_y = 0;
+
+/* Colour of the text drawn by screen_putchar() */
+uint8_t screen_text_colour = 15;
 
 /* 3x5 Font data - 96 characters (ASCII 0x20-0x7E)
  * Each character: 5 rows × 2 bytes per row = 10 bytes total
@@ -147,10 +154,19 @@ static const uint8_t font_3x5[] = {
     0x00, 0x00, 0x00, 0x0F, 0xFF, 0x0F, 0x0F, 0x00, 0x00, 0x00,
 };
 
-/* screen_clear - Clear off-screen buffer to black */
+/* screen_set_draw_buffer - Select the 128x128 4-bit buffer that the drawing
+ * functions (clear, pixels, rectangles, scrolling and text) draw into, for
+ * example an overlay back buffer. NULL selects the off-screen buffer, which
+ * is the default. screen_flip() always copies the off-screen buffer. */
+void screen_set_draw_buffer(uint8_t *buf)
+{
+    screen_draw_buffer = buf ? buf : screen_offscreen_buffer;
+}
+
+/* screen_clear - Clear the draw buffer to black and home the cursor */
 void screen_clear(void)
 {
-    memset(screen_offscreen_buffer, 0, sizeof(screen_offscreen_buffer));
+    memset(screen_draw_buffer, 0, sizeof(screen_offscreen_buffer));
     screen_cursor_x = 0;
     screen_cursor_y = 0;
 }
@@ -162,7 +178,7 @@ void screen_set_pixel(uint16_t x, uint16_t y, uint8_t color)
         return;
 
     uint16_t offset = y * 64 + x / 2;
-    uint8_t *ptr = &screen_offscreen_buffer[offset];
+    uint8_t *ptr = &screen_draw_buffer[offset];
 
     if (x & 1) {
         /* Right pixel: high nibble */
@@ -192,10 +208,10 @@ void screen_scroll(uint16_t pixels)
     /* Move rows up */
     uint16_t src_offset = pixels * 64;
     uint16_t copy_bytes = (128 - pixels) * 64;
-    memmove(screen_offscreen_buffer, screen_offscreen_buffer + src_offset, copy_bytes);
+    memmove(screen_draw_buffer, screen_draw_buffer + src_offset, copy_bytes);
 
     /* Clear bottom rows */
-    memset(screen_offscreen_buffer + copy_bytes, 0, src_offset);
+    memset(screen_draw_buffer + copy_bytes, 0, src_offset);
 }
 
 /* screen_flip - Copy off-screen buffer to back buffer, then flip */
@@ -258,19 +274,16 @@ void screen_putchar(char c)
         uint8_t byte1 = glyph[row * 2 + 1];
 
         /* Draw left pixel (byte 0 low nibble) */
-        uint8_t pixel = byte0 & 0x0F;
-        if (pixel)
-            screen_set_pixel(screen_cursor_x, screen_cursor_y + row, pixel);
+        if (byte0 & 0x0F)
+            screen_set_pixel(screen_cursor_x, screen_cursor_y + row, screen_text_colour);
 
         /* Draw middle pixel (byte 0 high nibble) */
-        pixel = byte0 >> 4;
-        if (pixel)
-            screen_set_pixel(screen_cursor_x + 1, screen_cursor_y + row, pixel);
+        if (byte0 >> 4)
+            screen_set_pixel(screen_cursor_x + 1, screen_cursor_y + row, screen_text_colour);
 
         /* Draw right pixel (byte 1 low nibble) */
-        pixel = byte1 & 0x0F;
-        if (pixel)
-            screen_set_pixel(screen_cursor_x + 2, screen_cursor_y + row, pixel);
+        if (byte1 & 0x0F)
+            screen_set_pixel(screen_cursor_x + 2, screen_cursor_y + row, screen_text_colour);
     }
 
     /* Advance cursor by 4 pixels (3 pixel char + 1 pixel space) */

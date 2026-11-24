@@ -344,7 +344,15 @@ int ask_pass_fail(const char *question)
     test_puts(question);
     test_puts("\n  Press Z if correct, X if not\n");
     screen_flip();
+    return wait_pass_fail();
+}
 
+/* wait_pass_fail - Wait for Z (pass) or X (fail) after the caller has shown
+ * a question.
+ * Returns TEST_PASS for Z and TEST_FAIL for X.
+ */
+int wait_pass_fail(void)
+{
     clear_latched_keys();
     for (;;) {
         volatile uint8_t *latched = (volatile uint8_t *)_KEYBOARD_MATRIX_LATCHED;

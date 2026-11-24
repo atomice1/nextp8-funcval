@@ -137,7 +137,13 @@ void delay_10us(void);
 /* Screen functions */
 extern uint16_t screen_cursor_x;
 extern uint16_t screen_cursor_y;
+/* Colour of the text drawn by screen_putchar() (default 15) */
+extern uint8_t screen_text_colour;
 
+/* Select the 128x128 4-bit buffer that the drawing functions below draw
+ * into, e.g. an overlay back buffer; NULL selects the off-screen buffer (the
+ * default). screen_flip() always copies the off-screen buffer. */
+void screen_set_draw_buffer(uint8_t *buf);
 void screen_clear(void);
 void screen_set_pixel(uint16_t x, uint16_t y, uint8_t color);
 void screen_fill_rect(uint16_t x, uint16_t y, uint16_t width, uint16_t height, uint8_t color);
@@ -166,6 +172,9 @@ char read_keyboard_char(void);
 /* Ask the user whether an interactive check passed: prints the question and
  * waits for Z (returns TEST_PASS) or X (returns TEST_FAIL). */
 int ask_pass_fail(const char *question);
+/* Wait for Z (returns TEST_PASS) or X (returns TEST_FAIL), for a question
+ * that the caller has already shown */
+int wait_pass_fail(void);
 
 /* Keyboard test result summary: record the result of each key tested
  * (key_name must be a string literal); every 10 keys, and when
