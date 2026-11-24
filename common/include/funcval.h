@@ -151,6 +151,12 @@ void screen_scroll(uint16_t pixels);
 void screen_flip(void);
 void screen_putchar(char c);
 void screen_puts(const char *str);
+/* Draw text reflowed and word-wrapped to SCREEN_WRAP_CHARS characters per
+ * line, from pixel row top, SCREEN_LINE_HEIGHT pixels per line; with draw
+ * false, only measure it. Returns the number of lines. */
+#define SCREEN_WRAP_CHARS   31
+#define SCREEN_LINE_HEIGHT  6
+unsigned screen_wrap_text(const char *text, uint16_t top, bool draw);
 void screen_print_hex_long(uint32_t value);
 void screen_print_hex_word(uint16_t value);
 void screen_print_hex_byte(uint8_t value);
@@ -171,6 +177,7 @@ uint8_t read_keyboard_scancode(void);
 char read_keyboard_char(void);
 /* Ask the user whether an interactive check passed: prints the question and
  * waits for Z (returns TEST_PASS) or X (returns TEST_FAIL). */
+#define PASS_FAIL_KEYS_PROMPT "Press Z if correct, X if not"
 int ask_pass_fail(const char *question);
 /* Wait for Z (returns TEST_PASS) or X (returns TEST_FAIL), for a question
  * that the caller has already shown */

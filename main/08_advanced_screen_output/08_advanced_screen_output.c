@@ -70,6 +70,69 @@ static const char *transform_description(uint8_t mode)
     }
 }
 
+/* Interactive questions are drawn in the overlay, which the screen transform
+ * and high-colour mode do not affect, so they stay readable. The question is
+ * drawn in white on a black box across the middle of the screen, and the
+ * rest of the overlay is filled with its transparent colour. It is drawn in
+ * the overlay back buffer, flipped, and drawn again in the new back buffer,
+ * so both overlay buffers hold it. screen_reset_state() disables the overlay
+ * and clears both buffers again. */
+#define OVERLAY_KEY_COLOUR  14   /* transparent; not used by the prompt */
+#define PROMPT_COLOUR       7
+#define PROMPT_BOX_COLOUR   0
+
+static void draw_overlay_prompt(uint8_t *buf, const char *question)
+{
+    uint16_t cursor_x = screen_cursor_x, cursor_y = screen_cursor_y;
+
+    memset(buf, OVERLAY_KEY_COLOUR * 0x11, _FRAME_BUFFER_SIZE);
+
+    screen_set_draw_buffer(buf);
+    unsigned rows = screen_wrap_text(question, 0, false) +
+                    screen_wrap_text(PASS_FAIL_KEYS_PROMPT, 0, false);
+    uint16_t height = rows * SCREEN_LINE_HEIGHT + 1;
+    uint16_t top = (128 - height) / 2;
+    screen_fill_rect(0, top, 128, height, PROMPT_BOX_COLOUR);
+    top++;
+    screen_text_colour = PROMPT_COLOUR;
+    top += screen_wrap_text(question, top, true) * SCREEN_LINE_HEIGHT;
+    screen_wrap_text(PASS_FAIL_KEYS_PROMPT, top, true);
+    screen_text_colour = 15;
+    screen_set_draw_buffer(NULL);
+
+    screen_cursor_x = cursor_x;
+    screen_cursor_y = cursor_y;
+}
+
+/* Ask whether an interactive check passed, showing the question in the
+ * overlay (and on the UART). The overlay is disabled again once answered. */
+static int ask_overlay_pass_fail(const char *question)
+{
+    uart_puts(question);
+    uart_print_crlf();
+    uart_puts("  " PASS_FAIL_KEYS_PROMPT);
+    uart_print_crlf();
+
+    MMIO_REG8(_OVERLAY_CONTROL) = _OVERLAY_ENABLE_BIT | OVERLAY_KEY_COLOUR;
+    for (int pass = 0; pass < 2; pass++) {
+        draw_overlay_prompt((uint8_t *)_OVERLAY_BACK_BUFFER_BASE, question);
+        screen_flip();
+    }
+
+    int result = wait_pass_fail();
+    MMIO_REG8(_OVERLAY_CONTROL) = 0;
+    return result;
+}
+
+/* Append str to the string in buf (of size bufsize) */
+static void append(char *buf, size_t bufsize, const char *str)
+{
+    size_t len = strlen(buf);
+    while (*str && len < bufsize - 1)
+        buf[len++] = *str++;
+    buf[len] = '\0';
+}
+
 /* Helper: run a single transform test case (mode) */
 static int run_transform_case(uint8_t mode)
 {
@@ -117,11 +180,13 @@ static int run_transform_case(uint8_t mode)
             return TEST_FAIL;
         }
     } else if (platform_is_interactive) {
-        test_puts("  Corner pixels drawn: red top-left, orange top-right,\n");
-        test_puts("  yellow bottom-left, green bottom-right.\n");
-        test_puts("  Is the display ");
-        test_puts(transform_description(mode));
-        if (ask_pass_fail("?") != TEST_PASS)
+        char question[160] = "";
+        append(question, sizeof(question),
+               "Corner pixels drawn: red top-left, orange top-right, "
+               "yellow bottom-left, green bottom-right. Is the display ");
+        append(question, sizeof(question), transform_description(mode));
+        append(question, sizeof(question), "?");
+        if (ask_overlay_pass_fail(question) != TEST_PASS)
             return TEST_FAIL;
     }
 
@@ -208,8 +273,8 @@ static int test_high_colour_mode_10(void)
             return TEST_FAIL;
         }
     } else if (platform_is_interactive) {
-        if (ask_pass_fail("  Do alternate 8-line bands show the normal and\n"
-                          "  the alternative (secondary) colours?") != TEST_PASS)
+        if (ask_overlay_pass_fail("Do alternate 8-line bands show the normal and "
+                                  "the alternative (secondary) colours?") != TEST_PASS)
             return TEST_FAIL;
     }
 
@@ -234,14 +299,15 @@ static void suite_cleanup(void)
 }
 
 /* Test suite */
-/* Every test case restores the default display state (transform, high-colour
- * mode, palettes) when it finishes, whether it passed or not. */
+/* Every test case starts from the default display state (transform,
+ * high-colour mode, palettes, overlay), and the suite cleanup restores it
+ * after the last test. */
 TEST_SUITE_SETUP_CLEANUP(08_advanced_screen_output, suite_setup, suite_cleanup,
-           TEST_CASE_SETUP_CLEANUP(transform_0, NULL, screen_reset_state),
-           TEST_CASE_SETUP_CLEANUP(transform_129, NULL, screen_reset_state),
-           TEST_CASE_SETUP_CLEANUP(transform_130, NULL, screen_reset_state),
-           TEST_CASE_SETUP_CLEANUP(transform_131, NULL, screen_reset_state),
-           TEST_CASE_SETUP_CLEANUP(transform_133, NULL, screen_reset_state),
-           TEST_CASE_SETUP_CLEANUP(transform_134, NULL, screen_reset_state),
-           TEST_CASE_SETUP_CLEANUP(transform_135, NULL, screen_reset_state),
-           TEST_CASE_SETUP_CLEANUP(high_colour_mode_10, NULL, screen_reset_state));
+           TEST_CASE_SETUP_CLEANUP(transform_0, screen_reset_state, NULL),
+           TEST_CASE_SETUP_CLEANUP(transform_129, screen_reset_state, NULL),
+           TEST_CASE_SETUP_CLEANUP(transform_130, screen_reset_state, NULL),
+           TEST_CASE_SETUP_CLEANUP(transform_131, screen_reset_state, NULL),
+           TEST_CASE_SETUP_CLEANUP(transform_133, screen_reset_state, NULL),
+           TEST_CASE_SETUP_CLEANUP(transform_134, screen_reset_state, NULL),
+           TEST_CASE_SETUP_CLEANUP(transform_135, screen_reset_state, NULL),
+           TEST_CASE_SETUP_CLEANUP(high_colour_mode_10, screen_reset_state, NULL));

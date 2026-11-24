@@ -342,7 +342,7 @@ char read_keyboard_char(void)
 int ask_pass_fail(const char *question)
 {
     test_puts(question);
-    test_puts("\n  Press Z if correct, X if not\n");
+    test_puts("\n  " PASS_FAIL_KEYS_PROMPT "\n");
     screen_flip();
     return wait_pass_fail();
 }

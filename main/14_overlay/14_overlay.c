@@ -119,65 +119,9 @@ static void show_overlay(void (*draw)(uint8_t *buf))
  * the screen, over the white bar, in dark blue (an opaque colour in every
  * scenario), without a background so the bar shows around the text. */
 #define PROMPT_COLOUR       1
-#define PROMPT_LINE_CHARS   31   /* < 32 so the cursor never wraps or scrolls */
-#define PROMPT_LINE_HEIGHT  6
 
-static const char prompt_keys[] = "Press Z if correct, X if not";
 static void (*prompt_draw)(uint8_t *buf);
 static const char *prompt_question;
-
-/* Lay out the question and then the key prompt as screen lines, starting at
- * pixel row top: each is reflowed (runs of spaces and line breaks become one
- * space) and word-wrapped to PROMPT_LINE_CHARS characters. Draws the lines
- * if draw is set. Returns the number of lines. */
-static unsigned layout_prompt(bool draw, uint16_t top)
-{
-    const char *texts[2] = { prompt_question, prompt_keys };
-    unsigned row = 0;
-
-    for (int t = 0; t < 2; t++) {
-        char text[128];
-        unsigned len = 0;
-
-        /* Reflow */
-        for (const char *p = texts[t]; *p && len < sizeof(text) - 1; p++) {
-            char c = (*p == '\n') ? ' ' : *p;
-            if (c == ' ' && (len == 0 || text[len - 1] == ' '))
-                continue;
-            text[len++] = c;
-        }
-        while (len > 0 && text[len - 1] == ' ')
-            len--;
-
-        /* Word-wrap */
-        const char *p = text;
-        while (len > 0) {
-            unsigned chunk = len;
-            if (chunk > PROMPT_LINE_CHARS) {
-                /* Break at the last space that fits, if there is one */
-                chunk = PROMPT_LINE_CHARS;
-                while (chunk > 0 && p[chunk] != ' ')
-                    chunk--;
-                if (chunk == 0)
-                    chunk = PROMPT_LINE_CHARS;
-            }
-            if (draw) {
-                screen_cursor_x = 0;
-                screen_cursor_y = top + row * PROMPT_LINE_HEIGHT;
-                for (unsigned i = 0; i < chunk; i++)
-                    screen_putchar(p[i]);
-            }
-            row++;
-            p += chunk;
-            len -= chunk;
-            if (len > 0 && *p == ' ') {
-                p++;
-                len--;
-            }
-        }
-    }
-    return row;
-}
 
 /* Overlay draw function: the scenario's overlay plus the prompt */
 static void draw_overlay_with_prompt(uint8_t *buf)
@@ -189,7 +133,11 @@ static void draw_overlay_with_prompt(uint8_t *buf)
 
     screen_set_draw_buffer(buf);
     screen_text_colour = PROMPT_COLOUR;
-    layout_prompt(true, 128 - layout_prompt(false, 0) * PROMPT_LINE_HEIGHT);
+    unsigned rows = screen_wrap_text(prompt_question, 0, false) +
+                    screen_wrap_text(PASS_FAIL_KEYS_PROMPT, 0, false);
+    uint16_t top = 128 - rows * SCREEN_LINE_HEIGHT;
+    top += screen_wrap_text(prompt_question, top, true) * SCREEN_LINE_HEIGHT;
+    screen_wrap_text(PASS_FAIL_KEYS_PROMPT, top, true);
     screen_text_colour = 15;
     screen_set_draw_buffer(NULL);
 
@@ -205,8 +153,7 @@ static int ask_overlay_pass_fail(void (*draw)(uint8_t *buf), const char *questio
 {
     uart_puts(question);
     uart_print_crlf();
-    uart_puts("  ");
-    uart_puts(prompt_keys);
+    uart_puts("  " PASS_FAIL_KEYS_PROMPT);
     uart_print_crlf();
 
     prompt_draw = draw;

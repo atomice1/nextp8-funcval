@@ -6,6 +6,7 @@
  * Copyright (C) 2026 Chris January
  */
 
+#include <stdbool.h>
 #include <stdint.h>
 #include <string.h>
 #include "nextp8.h"
@@ -306,6 +307,62 @@ void screen_puts(const char *str)
     while (*str) {
         screen_putchar(*str++);
     }
+}
+
+/* screen_wrap_text - Draw text as left-aligned lines from pixel row top
+ *
+ * The text is reflowed (line breaks and runs of spaces become one space,
+ * leading and trailing spaces are dropped) and word-wrapped to
+ * SCREEN_WRAP_CHARS characters, which is one less than fits on a line, so
+ * that the cursor never wraps or scrolls the buffer. Lines are
+ * SCREEN_LINE_HEIGHT pixels apart. Text over 255 characters is truncated.
+ *
+ * If draw is false nothing is drawn, to measure the text.
+ * Returns the number of lines.
+ */
+unsigned screen_wrap_text(const char *str, uint16_t top, bool draw)
+{
+    char text[256];
+    unsigned len = 0;
+    unsigned row = 0;
+
+    /* Reflow */
+    for (const char *p = str; *p && len < sizeof(text) - 1; p++) {
+        char c = (*p == '\n') ? ' ' : *p;
+        if (c == ' ' && (len == 0 || text[len - 1] == ' '))
+            continue;
+        text[len++] = c;
+    }
+    while (len > 0 && text[len - 1] == ' ')
+        len--;
+
+    /* Word-wrap */
+    const char *p = text;
+    while (len > 0) {
+        unsigned chunk = len;
+        if (chunk > SCREEN_WRAP_CHARS) {
+            /* Break at the last space that fits, if there is one */
+            chunk = SCREEN_WRAP_CHARS;
+            while (chunk > 0 && p[chunk] != ' ')
+                chunk--;
+            if (chunk == 0)
+                chunk = SCREEN_WRAP_CHARS;
+        }
+        if (draw) {
+            screen_cursor_x = 0;
+            screen_cursor_y = top + row * SCREEN_LINE_HEIGHT;
+            for (unsigned i = 0; i < chunk; i++)
+                screen_putchar(p[i]);
+        }
+        row++;
+        p += chunk;
+        len -= chunk;
+        if (len > 0 && *p == ' ') {
+            p++;
+            len--;
+        }
+    }
+    return row;
 }
 
 /* screen_print_dec - Print 32-bit value as decimal at cursor */
