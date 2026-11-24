@@ -149,6 +149,21 @@ static int test_palette_flip(void)
     return TEST_PASS;
 }
 
+/* Write a palette index -> PICO-8 colour index mapping to the back palette.
+ * Each word slot packs two 5-bit PICO-8 colour indices.
+ * Byte format for index c: bits[3:0]=c[3:0], bit[7]=c[4]. */
+static void write_back_palette(const uint8_t mapping[16])
+{
+    volatile uint16_t *palette_back = (volatile uint16_t *)PALETTE_BACK_BASE;
+    for (int i = 0; i < 8; i++) {
+        uint8_t e0 = mapping[i * 2];
+        uint8_t e1 = mapping[i * 2 + 1];
+        uint8_t b0 = (e0 & 0x0F) | ((e0 & 0x10) << 3);
+        uint8_t b1 = (e1 & 0x0F) | ((e1 & 0x10) << 3);
+        palette_back[i] = ((uint16_t)b0 << 8) | b1;
+    }
+}
+
 /* Test 3: Verify palette is used in screen output */
 static int test_palette_screen_output(void)
 {
@@ -178,17 +193,7 @@ static int test_palette_screen_output(void)
         31  /* peach (extended) */
     };
 
-    /* Set back palette with the mapping.
-     * Each word slot packs two 5-bit PICO-8 colour indices.
-     * Byte format for index c: bits[3:0]=c[3:0], bit[7]=c[4]. */
-    volatile uint16_t *palette_back = (volatile uint16_t *)PALETTE_BACK_BASE;
-    for (int i = 0; i < 8; i++) {
-        uint8_t e0 = palette_mapping[i * 2];
-        uint8_t e1 = palette_mapping[i * 2 + 1];
-        uint8_t b0 = (e0 & 0x0F) | ((e0 & 0x10) << 3);
-        uint8_t b1 = (e1 & 0x0F) | ((e1 & 0x10) << 3);
-        palette_back[i] = ((uint16_t)b0 << 8) | b1;
-    }
+    write_back_palette(palette_mapping);
 
     /* Draw horizontal stripes, 8 pixels high each */
     for (int i = 0; i < 16; i++) {
@@ -224,7 +229,10 @@ static int test_palette_screen_output(void)
     if (platform_is_interactive) {
         test_puts("  Check screen shows colored stripes with names");
         test_print_crlf();
-
+        /* The palette is double-buffered: write the mapping to the new back
+         * palette too, so the flip that shows the prompt keeps it */
+        write_back_palette(palette_mapping);
+        screen_flip();
         wait_for_any_key();
     } else {
         /* Verify using VGA loopback MMIO region (128x128 0rgb pixels at FUNCVAL_VGA_FB_BASE).

@@ -867,6 +867,7 @@ static int test_pcm_mixing(void)
     if (platform_is_interactive) {
         test_puts("  Confirm 4-channel mix sounds louder than single channel?");
         test_print_crlf();
+        screen_flip();
         wait_for_any_key();
     }
 
@@ -983,6 +984,7 @@ static int test_music_basic(void)
     if (platform_is_interactive) {
         test_puts("  Confirm music is audible?");
         test_print_crlf();
+        screen_flip();
         wait_for_any_key();
     }
 
