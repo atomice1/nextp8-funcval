@@ -23,8 +23,6 @@ __interrupt_vector:
     .global _start
 
 _start:
-    SET_POST(IMM(0x06))
-
     /* Initialize stack pointer */
     move.l  #0x100000, sp
 
@@ -35,8 +33,6 @@ _start:
 test_2_1:
     /* Write 'A' */
     UART_WRITE_BYTE(IMM(0x41))
-
-    SET_POST(IMM(0x07))
 
     /* Test 2.2: Multi-byte Output "HELLO" */
 test_2_2:
@@ -51,8 +47,6 @@ loop_2_2:
     subq.w  #1, d2
     bne.s   loop_2_2
 
-    SET_POST(IMM(0x08))
-
     /* Test 2.3: Full Line with Newline */
 test_2_3:
     lea     test_str(pc), a3
@@ -65,8 +59,6 @@ loop_2_3:
 
     subq.w  #1, d2
     bne.s   loop_2_3
-
-    SET_POST(IMM(0x09))
 
     /* Test 2.4: Character Set Test (0x20-0x7E) */
 test_2_4:
@@ -89,16 +81,12 @@ char_loop:
     bsr.s   send_crlf
     moveq   #0, d3          /* Reset counter */
 
-    SET_POST(IMM(0x0a))
-
 no_newline:
     cmpi.b  #0x7F, d2       /* Check if past 0x7E */
     bne.s   char_loop
 
     /* Send \r\n */
     bsr.s   send_crlf
-
-    SET_POST(IMM(0x0b))
 
     SHUTDOWN()
 
