@@ -138,9 +138,10 @@ copy_loop:
     lea     comma_msg(pc), a0
     UART_PUTS(a0)
 
-    /* Calculate cycles/byte = (delta * 40) / MEMCPY_SIZE */
-    /* delta is in microseconds, CPU is 40MHz (40 cycles/µs) */
-    /* cycles/byte = (delta µs * 40 cycles/µs) / MEMCPY_SIZE bytes */
+    /* Calculate cycles/byte = (delta * 39.394) / MEMCPY_SIZE */
+    /* delta is in microseconds, CPU (mclk) is 39.394 MHz (39.394 cycles/µs) */
+    /* cycles/byte = (delta µs * 39.394 cycles/µs) / MEMCPY_SIZE bytes */
+    /* 39.394 is approximated by 39.375 = 40 - 5/8 (0.05% low) */
     move.l  d4, d0          /* delta in d0 */
     lsl.l   #2, d0          /* multiply by 4 (delta * 4) */
     lsl.l   #3, d0          /* multiply by 8 (delta * 32) */
@@ -148,7 +149,12 @@ copy_loop:
     move.l  d4, d1
     lsl.l   #3, d1          /* d1 = delta * 8 */
     add.l   d1, d0          /* d0 = delta * 40 */
-    divu    #MEMCPY_SIZE, d0/* d0 = (delta * 40) / MEMCPY_SIZE */
+    move.l  d4, d1
+    lsl.l   #2, d1          /* d1 = delta * 4 */
+    add.l   d4, d1          /* d1 = delta * 5 */
+    lsr.l   #3, d1          /* d1 = delta * 5/8 */
+    sub.l   d1, d0          /* d0 = delta * 39.375 */
+    divu    #MEMCPY_SIZE, d0/* d0 = (delta * 39.375) / MEMCPY_SIZE */
     /* Extract quotient from divu result */
     swap    d0
     and.l   #0xffff0000, d0
